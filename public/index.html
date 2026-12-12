@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestión de Consultas Psiquiátricas · Dra. Ariagnes Corona</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/base.css?v=20261126-psiq1">
+<link rel="stylesheet" href="/css/layout.css?v=20261126-psiq1">
+<link rel="stylesheet" href="/css/agenda.css?v=20261126-psiq1">
+<link rel="stylesheet" href="/css/whatsapp.css?v=20261126-psiq1">
+<link rel="stylesheet" href="/css/pacientes.css?v=20261126-psiq1">
+<link rel="stylesheet" href="/css/components.css?v=20261206-drw1">
+<style>
+:root{--pri:#7c6cff;--blue:#7c6cff;}
+.adj-chip{background:rgba(255,255,255,0.06);border:1px solid var(--bd);color:var(--text2);border-radius:20px;padding:6px 13px;font-size:11.5px;font-weight:600;cursor:pointer;transition:all .15s ease;white-space:nowrap;}
+.adj-chip.active{background:var(--pri)!important;border-color:var(--pri)!important;color:#fff!important;}
+</style>
+</head>
+<body>
+<div class="sb-backdrop" id="sbBackdrop" onclick="toggleMobileSidebar(false)"></div>
+<div class="app">
+  <aside class="sb">
+    <div class="brand">
+      <div class="logo" style="background:linear-gradient(135deg,#7c6cff,#4f46e5)">🩺</div>
+      <div>
+        <b id="brandTitle" style="background:linear-gradient(135deg,#a5b4fc,#ffffff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Consultorio Psiquiátrico</b>
+        <span id="brandSubtitle">Dra. Ariagnes Corona</span>
+      </div>
+      <button class="btn ico sm" style="margin-left:auto;display:none;" id="btnCloseMobileSb" onclick="toggleMobileSidebar(false)">✕</button>
+    </div>
+
+    <div class="grp">Operación</div>
+    <button class="nav on" data-v="hoy"><span class="ic">🏠</span>Menú principal<span class="bd" id="navBadge">0</span></button>
+    <button class="nav" data-v="cal"><span class="ic">📅</span>Calendario</button>
+    <button class="nav" data-v="chat"><span class="ic">💬</span>WhatsApp en vivo</button>
+
+    <div class="grp">Clínico Psiquiátrico</div>
+    <button class="nav" data-v="pac"><span class="ic">👥</span>Pacientes e Historias</button>
+    <button class="nav" data-v="agenda"><span class="ic">📱</span>Agenda Telefónica</button>
+    <button class="nav" data-v="vis"><span class="ic">📝</span>Bitácora de Atención</button>
+    <button class="nav" data-v="recipes"><span class="ic">💊</span>Récipes Médicos</button>
+    <button class="nav" data-v="tra"><span class="ic">📋</span>Tipos de Consulta</button>
+
+    <div class="grp">Gestión</div>
+    <button class="nav" data-v="rep"><span class="ic">📊</span>Reportes</button>
+    <button class="nav" data-v="cfg"><span class="ic">⚙️</span>Configuración & FAQ</button>
+    <button class="nav" data-v="usr"><span class="ic">🔐</span>Usuarios y Auditoría</button>
+
+    <div class="foot">
+      <div id="sbFootEvo"><span class="dot" id="sbDotEvo"></span>WhatsApp (Evolution API)</div>
+      <div id="sbFootIA"><span class="dot" id="sbDotIA"></span>FAQ sin IA + Agente IA</div>
+      <div id="sbFootGoogle"><span class="dot" id="sbDotGoogle"></span>Google Calendar y Drive</div>
+      <div id="sbFootVersion" style="margin-top:7px;opacity:.7">Gestión Psiquiátrica · Local</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="tb">
+      <button class="btn ico" id="btnMobileMenu" onclick="toggleMobileSidebar(true)" style="display:none;font-size:18px;padding:5px 9px;">☰</button>
+      <div style="min-width:0;flex:1">
+        <h1 id="tbT" style="font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Menú principal</h1>
+        <div class="sub" id="tbS" style="font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Consultorio Dra. Ariagnes Corona</div>
+      </div>
+      <div class="sp"></div>
+      <button class="btn sm" id="btnBotMasterToggle" onclick="toggleBotMaster()" style="margin-right:4px;font-weight:600">🤖 Bot: ON</button>
+      <span class="tag hide-mobile" id="badgeSede">📍 Maturín</span>
+      <span class="tag hide-mobile" id="badgeHorario">🕒 Bot 24/7 · Respuestas y Citas</span>
+      <span class="tag hide-mobile" style="color:#a5b4fc">🩺 Dra. Ariagnes Corona</span>
+      <input type="hidden" id="fDoc" value="all">
+      <button class="btn ico sm" id="thBtn" title="Tema claro u oscuro">🌙</button>
+    </div>
+
+    <div class="ct">
+
+      <!-- ================= HOY ================= -->
+      <section class="view on" id="v-hoy">
+        <div id="hoyNote"></div>
+        <div class="kpis" id="kpis" style="margin-bottom:16px"></div>
+        <div class="split">
+          <div class="card">
+            <div class="ch"><h3>Consultas del mes</h3><div class="r"><span class="tag t-blue" id="hoyCount"></span>
+              <button class="btn sm" onclick="enviarAgenda()">Enviar agenda</button></div></div>
+            <div class="wrap"><table class="tbl">
+              <thead><tr><th>Fecha</th><th>Hora</th><th>Paciente</th><th>Tipo</th><th>Servicio</th><th>Especialista</th><th>Estado</th><th></th></tr></thead>
+              <tbody id="hoyBody"></tbody></table></div>
+          </div>
+          <div class="stack">
+            <div class="card"><div class="ch"><h3>Alertas clínicas y riesgo del día</h3></div>
+              <div style="padding:6px 16px 14px" id="alerts"></div></div>
+            <div class="card"><div class="ch"><h3>WhatsApp en vivo</h3>
+              <div class="r"><button class="btn sm" onclick="go('chat')">Abrir</button></div></div>
+              <div style="padding:6px 16px 14px" id="feed"></div></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <div class="ch"><h3>Últimas 5 consultas atendidas</h3>
+            <div class="r"><button class="btn sm" onclick="go('pac')">Ver todos los pacientes</button></div></div>
+          <div class="wrap"><table class="tbl">
+            <thead><tr><th>Fecha</th><th>Paciente</th><th>Tipo de Consulta</th><th>Impresión Diagnóstica / Riesgo</th><th>Especialista</th></tr></thead>
+            <tbody id="histBody"></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- ================= CALENDARIO ================= -->
+      <section class="view" id="v-cal">
+        <div class="split">
+          <div class="card">
+            <div class="ch"><h3 id="calT">Mes</h3>
+              <div class="r">
+                <button class="btn ico sm" onclick="mesDelta(-1)">‹</button>
+                <button class="btn ico sm" onclick="mesDelta(1)">›</button>
+                <span class="tag" style="color:var(--pri)">● Dra. Ariagnes Corona</span>
+              </div></div>
+            <div class="calw">
+              <p class="hint" style="margin-bottom:10px">Pulsa cualquier día hábil para ver o crear citas con la Dra. Ariagnes Corona (Lunes a Viernes de 8:00 a 16:00).</p>
+              <div class="dow"><div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div></div>
+              <div id="calGrid"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ch"><h3 id="dayT">Día</h3></div>
+            <div style="padding:14px" id="dayList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= WHATSAPP WEB EN VIVO ================= -->
+      <section class="view" id="v-chat">
+        <div class="wa-container">
+          <div class="wa-sidebar">
+            <div class="wa-sidebar-header">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div class="wa-user-avatar">🩺</div>
+                <div style="font-size:14.5px;font-weight:700;color:#fff">Atención WhatsApp</div>
+              </div>
+              <div class="wa-sidebar-header-actions">
+                <button class="wa-icon-btn" onclick="ClinidentWhatsapp.cargarChatsEvo()" title="Actualizar">🔄</button>
+                <button class="wa-icon-btn" onclick="ClinidentWhatsapp.abrirModalNuevoChat()" title="Nuevo chat">➕</button>
+              </div>
+            </div>
+            <div class="wa-search-bar-wrap">
+              <div class="wa-search-input-box">
+                <span style="opacity:0.6;font-size:14px">🔍</span>
+                <input id="waSearchInput" placeholder="Buscar o iniciar un chat..." oninput="ClinidentWhatsapp.setBusquedaChats(this.value)">
+              </div>
+              <div class="wa-filter-chips">
+                <button class="wa-chip active" data-filter="todos" onclick="ClinidentWhatsapp.setFiltroChats('todos')">Todos</button>
+                <button class="wa-chip" data-filter="no_leidos" onclick="ClinidentWhatsapp.setFiltroChats('no_leidos')">No leídos</button>
+                <button class="wa-chip" data-filter="agenda" onclick="ClinidentWhatsapp.setFiltroChats('agenda')">📇 Agenda</button>
+                <button class="wa-chip" data-filter="pacientes" onclick="ClinidentWhatsapp.setFiltroChats('pacientes')">Pacientes</button>
+                <button class="wa-chip" data-filter="bot" onclick="ClinidentWhatsapp.setFiltroChats('bot')">🤖 Bot</button>
+                <button class="wa-chip" data-filter="humano" onclick="ClinidentWhatsapp.setFiltroChats('humano')">🩺 Doctora</button>
+              </div>
+            </div>
+            <div class="wa-chat-list" id="waChatList"></div>
+          </div>
+          <div class="wa-main-chat">
+            <div class="wa-chat-header">
+              <div class="wa-chat-header-left">
+                <button class="wa-back-btn" onclick="ClinidentWhatsapp.volverAListaMovil()">‹</button>
+                <div class="wa-chat-avatar" id="waHeaderAvatar" style="width:40px;height:40px;font-size:14px;">💬</div>
+                <div class="wa-chat-header-info">
+                  <div class="wa-chat-header-name" id="waHeaderName">Selecciona una conversación</div>
+                  <div class="wa-chat-header-status" id="waHeaderStatus">Respuestas automáticas FAQ + Agente IA</div>
+                </div>
+              </div>
+              <div class="wa-chat-header-actions">
+                <button class="wa-icon-btn" title="Recargar mensajes" onclick="if(ClinidentWhatsapp.state.openJid) ClinidentWhatsapp.abrirChatEvoPorJid(ClinidentWhatsapp.state.openJid)">🔄</button>
+                <button class="wa-icon-btn" title="Eliminar conversación (panel y WhatsApp)" onclick="if(ClinidentWhatsapp.state.openJid) ClinidentWhatsapp.eliminarChatActual()" style="color:#ff6b6b">🗑️</button>
+              </div>
+            </div>
+            <div class="wa-bot-banner mode-human" id="waBotBanner" style="display:none">
+              <div id="waBotBannerText">🩺 <b>Modo Manual Activo:</b> Puedes responder directamente al paciente.</div>
+              <button class="wa-bot-toggle-btn" id="waBotToggleBtn" onclick="ClinidentWhatsapp.alternarControlDentiBot()">🤖 Reactivar Bot</button>
+            </div>
+            <div class="wa-messages-container" id="waMessagesContainer">
+              <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--wa-text-secondary);text-align:center;">
+                <div style="font-size:48px;margin-bottom:12px">📱</div>
+                <div style="font-size:18px;font-weight:700;color:#fff">WhatsApp Consultorio Dra. Ariagnes Corona</div>
+                <div style="font-size:13px;max-width:360px;opacity:0.8;margin-top:6px">
+                  Las preguntas frecuentes (ubicación, costo, horario) se responden sin consumir IA. Las citas se agendan automáticamente.
+                </div>
+              </div>
+            </div>
+            <div class="wa-chat-footer">
+              <div class="wa-chat-input-wrapper">
+                <textarea class="wa-chat-input" id="waChatInput" rows="1" placeholder="Escribe un mensaje aquí (Enter para enviar)..." onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); ClinidentWhatsapp.enviarMensajeActual(); }"></textarea>
+              </div>
+              <button class="wa-send-btn" onclick="ClinidentWhatsapp.enviarMensajeActual()"><span>➤</span></button>
+            </div>
+          </div>
+          <div class="wa-patient-drawer" id="waPatientDrawer">
+            <div class="wa-patient-drawer-header">Expediente</div>
+            <div style="color:var(--wa-text-secondary);text-align:center;padding:30px 10px;font-size:13px;">Selecciona un chat para ver los datos del paciente.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PACIENTES ================= -->
+      <section class="view" id="v-pac">
+        <div id="pacList">
+          <div class="card pad" style="margin-bottom:16px">
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+              <div style="position:relative;flex:1;min-width:260px">
+                <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:.5">🔍</span>
+                <input class="inp" id="pSearch" style="width:100%;padding-left:34px;height:40px;font-size:14px"
+                  placeholder="Buscar por nombre, apellido, cédula o teléfono…">
+              </div>
+              <select class="sel" id="pTipo" style="height:40px">
+                <option value="all">Todos los pacientes</option>
+                <option value="Nuevo">Solo nuevos</option>
+                <option value="Recurrente">Solo recurrentes</option>
+              </select>
+              <button class="btn pri" style="height:40px" onclick="abrirModalNuevoPaciente()">+ Nuevo paciente</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ch"><h3>Base de pacientes</h3><div class="r"><span class="tag" id="pacCount"></span></div></div>
+            <div class="wrap"><table class="tbl">
+              <thead><tr><th>Paciente</th><th>Cédula</th><th>Edad</th><th>Teléfono</th><th>Especialista</th><th>Última sesión</th><th>Sesiones</th><th></th></tr></thead>
+              <tbody id="pacBody"></tbody></table></div>
+          </div>
+        </div>
+
+        <div id="pacDet" style="display:none">
+          <div class="card pad" style="margin-bottom:16px">
+            <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
+              <button class="btn sm" onclick="backToList()">‹ Volver</button>
+              <div class="av" id="hAv" style="width:52px;height:52px;flex:0 0 52px;font-size:17px">AC</div>
+              <div style="min-width:200px">
+                <div style="font-size:19px;font-weight:680" id="hNm">Paciente</div>
+                <div class="muted" style="font-size:12.5px" id="hMeta"></div>
+              </div>
+              <div class="sp"></div>
+              <div style="display:flex;gap:7px;flex-wrap:wrap">
+                <button class="btn sm" onclick="tabPac('dat')">✏️ Editar Ficha</button>
+                <button class="btn sm" onclick="openWa(CUR)">💬 WhatsApp</button>
+                <button class="btn sm" onclick="abrirModalRecipe(CUR)">💊 Emitir Récipe</button>
+                <button class="btn sm" onclick="verHistoriaGeneral(CUR)">📖 Historia HTML</button>
+                <button class="btn sm" onclick="verHistoriaPDF(CUR)">📄 Historia PDF</button>
+                <button class="btn sm" id="btnDrive" onclick="abrirDrive(CUR)">📂 Drive</button>
+                <button class="btn sm pri" onclick="nuevaVisita(CUR)">📝 Registrar Atención</button>
+              </div>
+            </div>
+            <div class="row3" style="margin-top:14px" id="hResumen"></div>
+          </div>
+
+          <div class="tabs">
+            <button class="tab on" data-p="his" onclick="tabPac('his')">📖 Historia Clínica y Bitácoras</button>
+            <button class="tab" data-p="esc" onclick="tabPac('esc')">📊 Escalas PHQ-9 / GAD-7</button>
+            <button class="tab" data-p="arc" onclick="tabPac('arc')">📎 Informes y Estudios</button>
+            <button class="tab" data-p="dat" onclick="tabPac('dat')">🪪 Anamnesis Psiquiátrica</button>
+          </div>
+
+          <div class="pane on" id="p-his">
+            <div class="hsplit">
+              <div>
+                <div class="sect" style="margin:0 0 10px">Sesiones <span class="muted" id="visCount"></span></div>
+                <div id="visList"></div>
+                <button class="btn pri" style="width:100%;justify-content:center" onclick="nuevaVisita(CUR)">+ Registrar atención de hoy</button>
+              </div>
+              <div class="card" id="visDetCard">
+                <div class="ch"><h3 id="vdT">Sesión</h3><div class="r" id="vdActions"></div></div>
+                <div style="padding:16px" id="visDet"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pane" id="p-esc">
+            <div class="split2">
+              <div class="card">
+                <div class="ch"><h3>Escala PHQ-9 (Depresión)</h3><div class="r"><span class="tag t-blue" id="phq9Resultado">Puntaje: 0/27</span></div></div>
+                <div style="padding:14px">
+                  <div id="phq9Questions"></div>
+                  <div class="fld" style="margin-top:10px"><label>Observaciones</label><input class="inp" id="phq9Obs" placeholder="Notas clínicas de la aplicación..."></div>
+                  <button class="btn pri sm" onclick="guardarEscalaPaciente('PHQ-9')">💾 Guardar PHQ-9 en Expediente</button>
+                </div>
+              </div>
+              <div class="card">
+                <div class="ch"><h3>Escala GAD-7 (Ansiedad Generalizada)</h3><div class="r"><span class="tag t-blue" id="gad7Resultado">Puntaje: 0/21</span></div></div>
+                <div style="padding:14px">
+                  <div id="gad7Questions"></div>
+                  <div class="fld" style="margin-top:10px"><label>Observaciones</label><input class="inp" id="gad7Obs" placeholder="Notas clínicas de la aplicación..."></div>
+                  <button class="btn pri sm" onclick="guardarEscalaPaciente('GAD-7')">💾 Guardar GAD-7 en Expediente</button>
+                </div>
+              </div>
+            </div>
+            <div class="card pad" style="margin-top:16px">
+              <div class="sect" style="margin:0 0 8px">Evolución Longitudinal de Escalas</div>
+              <div id="escalasHistorialList"></div>
+            </div>
+          </div>
+
+          <div class="pane" id="p-arc">
+            <div class="card pad" style="margin-bottom:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+                <div>
+                  <h3 style="margin:0;font-size:16px;">Informes, Laboratorios y Estudios</h3>
+                  <div class="muted" style="font-size:12px">Evaluaciones psicológicas, EEG, resonancias o analíticas previas</div>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;">
+                  <span class="tag t-blue" id="bancoImgCount">0 archivos</span>
+                  <button class="btn pri sm" onclick="abrirModalCargarImagenDirecta(CUR)">➕ Subir Estudio</button>
+                  <button class="btn sm" onclick="abrirInformeDesdePaciente(CUR)">📄 Emitir Informe Médico</button>
+                  <button class="btn sm" onclick="abrirDrive(CUR)">☁️ Ver en Drive</button>
+                </div>
+              </div>
+            </div>
+            <div id="bancoImagenesContent"></div>
+          </div>
+
+          <div class="pane" id="p-dat">
+            <div class="split2">
+              <div class="card">
+                <div class="ch"><h3>1. Datos Personales y Red de Apoyo</h3>
+                  <div class="r"><button class="btn sm pri" onclick="guardarFicha()">💾 Guardar cambios</button></div>
+                </div>
+                <div style="padding:16px">
+                  <div class="row2">
+                    <div class="fld"><label>Nombre</label><input class="inp" id="ficNombre"></div>
+                    <div class="fld"><label>Apellido</label><input class="inp" id="ficApellido"></div>
+                  </div>
+                  <div class="row2">
+                    <div class="fld"><label>Cédula</label><input class="inp" id="ficCedula"></div>
+                    <div class="fld"><label>Teléfono WhatsApp</label><input class="inp" id="ficTelefono"></div>
+                  </div>
+                  <div class="row2">
+                    <div class="fld"><label>Fecha de nacimiento</label><input type="date" class="inp" id="ficNacimiento" onchange="autoCalcularEdadFicha()"><span id="ficEdadCalculada" style="font-size:12px;color:var(--pri)"></span></div>
+                    <div class="fld"><label>Correo electrónico</label><input class="inp" id="ficCorreo" type="email"></div>
+                  </div>
+                  <div class="row2">
+                    <div class="fld"><label>Dirección / Ciudad</label><input class="inp" id="ficDireccion"></div>
+                    <div class="fld"><label>Ocupación</label><input class="inp" id="ficOcupacion"></div>
+                  </div>
+                  <div class="row2">
+                    <div class="fld"><label>Red de Apoyo / Familiar Responsable</label><input class="inp" id="ficRedApoyo" placeholder="Ej: Madre / Esposo"></div>
+                    <div class="fld"><label>Teléfono de Emergencia</label><input class="inp" id="ficContactoEmergencia" placeholder="Teléfono de contacto cercano"></div>
+                  </div>
+                  <div class="row2">
+                    <div class="fld"><label>Especialista</label><select class="sel" id="ficDoc"></select></div>
+                    <div class="fld"><label>Tipo de paciente</label>
+                      <select class="sel" id="ficTipo"><option value="Nuevo">Nuevo</option><option value="Recurrente">Recurrente</option><option value="VIP">Seguimiento estrecho</option></select>
+                    </div>
+                  </div>
+                  <div class="fld"><label>Motivo de consulta inicial</label><input class="inp" id="ficMotivoIni"></div>
+                  <div class="fld" style="margin-bottom:0"><label>Notas privadas de confidencialidad</label><textarea class="inp" id="ficNotas" rows="2"></textarea></div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="ch"><h3>2. Anamnesis Psiquiátrica y Médica</h3>
+                  <div class="r"><button class="btn sm pri" onclick="guardarFicha()">💾 Guardar cambios</button></div>
+                </div>
+                <div style="padding:16px">
+                  <div class="fld"><label>Antecedentes Psiquiátricos Personales</label>
+                    <textarea class="inp" id="ficAntPsiquiatricos" rows="2" placeholder="Episodios previos, hospitalizaciones, diagnósticos anteriores..."></textarea>
+                  </div>
+                  <div class="fld"><label>Antecedentes Psiquiátricos Familiares</label>
+                    <textarea class="inp" id="ficAntFamiliares" rows="2" placeholder="Depresión, trastorno bipolar, ansiedad, esquizofrenia en familiares..."></textarea>
+                  </div>
+                  <div class="fld"><label>Historia Psicofarmacológica (Tratamientos previos y respuesta)</label>
+                    <textarea class="inp" id="ficHistFarmacologica" rows="2" placeholder="Fármacos previos, tolerancia, efectos adversos..."></textarea>
+                  </div>
+                  <div class="fld"><label>Alergias Medicamentosas <span style="color:var(--red)">⚠️</span></label>
+                    <input class="inp" id="ficAlergias" placeholder="Ninguna conocida">
+                  </div>
+                  <div class="fld"><label>Enfermedades Médicas Concomitantes</label>
+                    <input class="inp" id="ficEnfermedades" placeholder="Hipotiroidismo, HTA, diabetes, epilepsia...">
+                  </div>
+                  <div class="row2">
+                    <div class="fld"><label>Medicación Actual</label><input class="inp" id="ficMedicacion"></div>
+                    <div class="fld"><label>Hábitos / Consumo / Sueño</label><input class="inp" id="ficHabitos" placeholder="Tabaco, alcohol, cafeína, insomnio..."></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= AGENDA TELEFÓNICA ================= -->
+      <section class="view" id="v-agenda">
+        <div class="card pad" style="margin-bottom:16px">
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <div style="position:relative;flex:1;min-width:260px">
+              <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:.5">🔍</span>
+              <input class="inp" id="agSearch" style="width:100%;padding-left:34px;height:40px;font-size:14px" placeholder="Buscar contacto por nombre o teléfono…">
+            </div>
+            <button class="btn sm" id="btnSyncAgendaWA" style="height:40px" onclick="window.sincronizarAgendaDesdeWA(this)">🔄 Sincronizar con WhatsApp</button>
+            <button class="btn pri" style="height:40px" onclick="abrirModalNuevoContacto()">+ Nuevo Contacto</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch"><h3>Contactos en Agenda Telefónica</h3><div class="r"><span class="tag t-blue" id="agendaCount">0 contactos</span></div></div>
+          <div class="wrap"><table class="tbl">
+            <thead><tr><th>Contacto</th><th>Teléfono WhatsApp</th><th>Estado en Consultorio</th><th>Última Actividad</th><th>Acciones</th></tr></thead>
+            <tbody id="agendaBody"></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- ================= BITÁCORA DE ATENCIÓN (VISITA DEL DÍA) ================= -->
+      <section class="view" id="v-vis">
+        <div class="card pad" style="margin-bottom:16px">
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+            <span style="font-size:12px;font-weight:650;color:var(--text2)">CONSULTA DEL DÍA</span>
+            <select class="sel" id="vCita" style="min-width:340px;height:38px" onchange="cargarVisita()"></select>
+            <span class="tag t-blue" id="vEstado">Sin iniciar</span>
+            <div class="sp"></div>
+            <button class="btn sm" onclick="if(CUR)openPacById(CUR,'his');else toast('Selecciona un paciente primero');">📖 Ver Historia</button>
+            <button class="btn sm" id="btnRecipePdf" onclick="if(CUR)abrirModalRecipe(CUR);else toast('Selecciona un paciente primero');">💊 Emitir Récipe</button>
+            <button class="btn ok" onclick="guardarVisita()">✓ Guardar Bitácora en Historia</button>
+          </div>
+        </div>
+
+        <div class="split2" style="grid-template-columns:1.1fr 1fr">
+          <!-- COLUMNA IZQUIERDA: EXAMEN DEL ESTADO MENTAL (MSE) + ESCALAS -->
+          <div class="stack">
+            <div class="card">
+              <div class="ch">
+                <h3>🧠 Examen del Estado Mental (MSE)</h3>
+                <div class="r">
+                  <button type="button" class="btn xs pri" onclick="llenarMseConservado()">⚡ Prellenar MSE Conservado</button>
+                </div>
+              </div>
+              <div style="padding:16px">
+                <div class="row2">
+                  <div class="fld"><label>Apariencia y Actitud</label><input class="inp" id="mseApariencia" placeholder="Ej: Adecuada, colaborador/a"></div>
+                  <div class="fld"><label>Conciencia y Orientación</label><input class="inp" id="mseConciencia" placeholder="Ej: Vigil, orientado en 3 esferas"></div>
+                </div>
+                <div class="row2">
+                  <div class="fld"><label>Estado de Ánimo y Afecto</label><input class="inp" id="mseAfecto" placeholder="Ej: Eutímico / Ansioso / Hipotímico"></div>
+                  <div class="fld"><label>Curso y Contenido del Pensamiento</label><input class="inp" id="msePensamiento" placeholder="Ej: Coherente, ideas de preocupación"></div>
+                </div>
+                <div class="row2">
+                  <div class="fld"><label>Sensopercepción</label><input class="inp" id="mseSensopercepcion" placeholder="Ej: Sin alteraciones / Niega alucinaciones"></div>
+                  <div class="fld"><label>Atención, Memoria y Cognición</label><input class="inp" id="mseCognicion" placeholder="Ej: Conservadas"></div>
+                </div>
+                <div class="row2">
+                  <div class="fld"><label>Juicio e Introspección (Insight)</label><input class="inp" id="mseJuicio" placeholder="Ej: Juicio conservado, buen insight"></div>
+                  <div class="fld"><label>Sueño y Apetito</label><input class="inp" id="mseSueno" placeholder="Ej: Insomnio de conciliación / Conservados"></div>
+                </div>
+                <div class="row3" style="margin-top:6px">
+                  <div class="fld" style="margin-bottom:0">
+                    <label>Evaluación de Riesgo</label>
+                    <select class="sel" id="vRiesgo">
+                      <option value="Bajo / Sin riesgo">🟢 Bajo / Sin riesgo</option>
+                      <option value="Moderado (ideación pasiva)">🟠 Moderado (ideación pasiva)</option>
+                      <option value="Alto (requiere seguimiento estrecho)">🔴 Alto (riesgo activo / crisis)</option>
+                    </select>
+                  </div>
+                  <div class="fld" style="margin-bottom:0">
+                    <label>PHQ-9 Rápido (0-27)</label>
+                    <input type="number" min="0" max="27" class="inp" id="vPhq9Score" placeholder="Opcional">
+                  </div>
+                  <div class="fld" style="margin-bottom:0">
+                    <label>GAD-7 Rápido (0-21)</label>
+                    <input type="number" min="0" max="21" class="inp" id="vGad7Score" placeholder="Opcional">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card"><div class="ch"><h3>Adjuntos, Estudios o Informes</h3><div class="r"><span class="tag" id="vAdjN">0</span></div></div>
+              <div style="padding:16px">
+                <div class="drop" onclick="abrirModalAdjunto()">📎 <b>Adjuntar estudio médico, laboratorio o informe</b></div>
+                <div style="margin-top:12px" id="vAdjList"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- COLUMNA DERECHA: BITÁCORA CLÍNICA Y PLAN TERAPÉUTICO -->
+          <div class="stack">
+            <div class="card"><div class="ch"><h3>📝 Bitácora de la Atención Psiquiátrica</h3></div>
+              <div style="padding:16px">
+                <div class="row2">
+                  <div class="fld"><label>Motivo de consulta</label><input class="inp" id="vMotivo"></div>
+                  <div class="fld"><label>Especialista</label><select class="sel" id="vDoc"></select></div>
+                </div>
+                <div class="fld"><label>Impresión Diagnóstica (CIE-10 / DSM-5)</label><input class="inp" id="vDx" placeholder="Ej: F41.1 Trastorno de ansiedad generalizada"></div>
+                <div class="fld"><label>Bitácora · Relato y evolución de la sesión *</label>
+                  <textarea id="vBit" style="min-height:150px" placeholder="Describe la evolución clínica, sintomatología, eventos estresores, respuesta al tratamiento, adherencia..."></textarea>
+                </div>
+                <div class="fld"><label>Plan Terapéutico y Esquema Psicofarmacológico</label>
+                  <textarea id="vPlan" style="min-height:85px" placeholder="Ajuste de dosis, psicoterapia recomendada, interconsultas, paraclínicos..."></textarea>
+                </div>
+                <div class="fld"><label>Indicaciones al Paciente</label>
+                  <textarea id="vInd" style="min-height:85px" placeholder="Horarios de medicación, higiene del sueño, pautas de alarma..."></textarea>
+                </div>
+                <div class="row3">
+                  <div class="fld"><label>Próximo control</label><input type="date" class="inp" id="vProx"></div>
+                  <div class="fld"><label>Costo consulta ($)</label><input type="number" class="inp" id="vCosto" value="40"></div>
+                  <div class="fld"><label>Abonado ($)</label><input type="number" class="inp" id="vAbono" value="40"></div>
+                </div>
+                <label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="vWa"> Enviar indicaciones al paciente por WhatsApp al guardar</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= RÉCIPES MÉDICOS E INFORMES ================= -->
+      <section class="view" id="v-recipes">
+        <div class="card pad" style="margin-bottom:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+            <div>
+              <div style="font-size:18px;font-weight:700;display:flex;align-items:center;gap:8px">
+                <span id="recMainIcon">💊</span> <span id="recMainTitle">Centro de Emisión de Récipes e Informes Psiquiátricos</span>
+              </div>
+              <div style="font-size:12.5px;color:var(--text2)">
+                Membrete digital oficial de la Dra. Ariagnes Corona · Guardado automático en expediente y Google Drive
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <div class="seg" id="segRecSubVista">
+                <button type="button" class="on" id="tabModeRecipes" onclick="cambiarSubvistaRecipes('recipes')">💊 Récipes e Indicaciones</button>
+                <button type="button" id="tabModeInformes" onclick="cambiarSubvistaRecipes('informes')">📄 Informes Médicos</button>
+              </div>
+              <button class="btn sm" id="btnRecHeaderRefresh" onclick="cargarHistorialRecipes('')">🔄 Actualizar</button>
+              <button class="btn sm pri" id="btnRecHeaderNew" onclick="limpiarFormularioRecipe()">+ Nuevo Récipe</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="paneRecipes">
+        <div class="split2" style="grid-template-columns:1.15fr 1fr;gap:16px;margin-bottom:20px;">
+          <div class="stack">
+            <div class="card">
+              <div class="ch">
+                <h3>1. Destinatario</h3>
+                <div class="r">
+                  <div class="seg" id="segRecTipo">
+                    <button class="on" onclick="seleccionarModoDestinatario('pac')">Paciente</button>
+                    <button onclick="seleccionarModoDestinatario('agenda')">Agenda WA</button>
+                    <button onclick="seleccionarModoDestinatario('libre')">Persona Libre</button>
+                  </div>
+                </div>
+              </div>
+              <div style="padding:16px">
+                <div class="fld">
+                  <label>Especialista Emisor</label>
+                  <select class="sel" id="secRecDoc" onchange="alCambiarDoctorRecipe(this.value)"></select>
+                </div>
+                <div class="fld" id="fldRecPacSel">
+                  <label>Seleccionar Paciente</label>
+                  <select class="sel" id="secRecPacSelect" onchange="alSeleccionarPacienteRecipe(this.value)"></select>
+                </div>
+                <div class="fld" id="fldRecAgendaSel" style="display:none">
+                  <label>Seleccionar Contacto Agenda WA</label>
+                  <select class="sel" id="secRecAgendaSelect" onchange="alSeleccionarContactoAgendaRecipe(this.value)"></select>
+                </div>
+                <div class="row2">
+                  <div class="fld"><label>Nombre y Apellido *</label><input class="inp" id="secRecNombre" oninput="actualizarPreviewSeccionRecipe()"></div>
+                  <div class="fld"><label>Cédula *</label><input class="inp" id="secRecCi" oninput="actualizarPreviewSeccionRecipe()"></div>
+                </div>
+                <div class="row2">
+                  <div class="fld">
+                    <label>Fecha *</label>
+                    <input type="date" class="inp" id="secRecFecha" onchange="actualizarPreviewSeccionRecipe()">
+                    <span style="font-size:11px;color:var(--text2);margin-top:3px">Impresión: <b id="secRecFechaPreviewTexto">...</b></span>
+                  </div>
+                  <div class="fld"><label>WhatsApp Destino *</label><input class="inp" id="secRecTel" placeholder="58414..."></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="ch"><h3>2. Prescripción e Indicaciones Psiquiátricas</h3></div>
+              <div style="padding:16px">
+                <div class="fld">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                    <label style="margin-bottom:0">Medicamentos (Para Récipe Rp.) *</label>
+                    <span style="font-size:11px;color:var(--pri)">Atajos psiquiátricos:</span>
+                  </div>
+                  <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px">
+                    <button type="button" class="btn xs" onclick="insertarMedSecAtajo('1. Sertralina 50 mg (Tabletas)\n   Tomar 1 tableta diaria después del desayuno.')">+ Sertralina 50mg</button>
+                    <button type="button" class="btn xs" onclick="insertarMedSecAtajo('1. Escitalopram 10 mg (Tabletas)\n   Tomar 1 tableta diaria en la mañana.')">+ Escitalopram 10mg</button>
+                    <button type="button" class="btn xs" onclick="insertarMedSecAtajo('1. Fluoxetina 20 mg (Cápsulas)\n   Tomar 1 cápsula diaria por la mañana.')">+ Fluoxetina 20mg</button>
+                    <button type="button" class="btn xs" onclick="insertarMedSecAtajo('1. Venlafaxina XR 75 mg (Cápsulas)\n   Tomar 1 cápsula diaria con el desayuno.')">+ Venlafaxina 75mg</button>
+                    <button type="button" class="btn xs" onclick="insertarMedSecAtajo('1. Quetiapina 25 mg (Tabletas)\n   Tomar 1 tableta 30 minutos antes de dormir.')">+ Quetiapina 25mg</button>
+                    <button type="button" class="btn xs" onclick="insertarMedSecAtajo('1. Clonazepam 0.5 mg (Comprimidos)\n   Tomar 1/2 comprimido en la noche según pauta médica.')">+ Clonazepam 0.5mg</button>
+                    <button type="button" class="btn xs" onclick="insertarMedSecAtajo('1. Alprazolam 0.5 mg (Tabletas)\n   Tomar 1/2 tableta en caso de crisis de ansiedad (uso puntual).')">+ Alprazolam 0.5mg</button>
+                    <button type="button" class="btn xs" onclick="insertarMedSecAtajo('1. Melatonina 3 mg (Comprimidos)\n   Tomar 1 comprimido 1 hora antes de dormir.')">+ Melatonina 3mg</button>
+                  </div>
+                  <textarea class="inp" id="secRecMedicamentos" style="min-height:105px;font-size:13px" oninput="alCambiarTextoSecRecipe()"></textarea>
+                </div>
+
+                <div id="secRecAlertaPsicotropico" style="display:none;padding:10px 14px;background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.45);border-radius:8px;font-size:12px;color:#fde68a;margin-bottom:14px;">
+                  ⚠️ <b>Aviso de sustancias controladas / psicotrópicos:</b> Recuerda verificar si el fármaco requiere récipe físico especial (talonario controlado/morado) firmado y sellado según normativa sanitaria vigente para su despacho en farmacia.
+                </div>
+
+                <div class="fld" style="margin-bottom:0">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                    <label style="margin-bottom:0">Indicaciones y Pauta Terapéutica</label>
+                  </div>
+                  <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px">
+                    <button type="button" class="btn xs" onclick="insertarIndSecAtajo('No suspender el tratamiento de forma abrupta sin indicación médica.')">+ No suspender</button>
+                    <button type="button" class="btn xs" onclick="insertarIndSecAtajo('Mantener higiene del sueño: horarios regulares y evitar pantallas 1h antes de dormir.')">+ Higiene del sueño</button>
+                    <button type="button" class="btn xs" onclick="insertarIndSecAtajo('Evitar consumo de alcohol y estimulantes mientras dure el tratamiento.')">+ Evitar alcohol</button>
+                    <button type="button" class="btn xs" onclick="insertarIndSecAtajo('Acudir a consulta de control en 3 a 4 semanas para evaluar respuesta.')">+ Control 3-4 sem.</button>
+                  </div>
+                  <textarea class="inp" id="secRecIndicaciones" style="min-height:90px;font-size:13px" oninput="actualizarPreviewSeccionRecipe()"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="display:flex;flex-direction:column;">
+            <div class="ch"><h3>Vista Previa</h3><div class="r"><span class="tag t-blue">Dra. Ariagnes Corona</span></div></div>
+            <div style="display:flex;gap:6px;padding:10px 16px 0;background:rgba(0,0,0,0.15);">
+              <button type="button" class="btn xs pri" id="secPillRp" onclick="cambiarVistaPreviaRecipe('rp')">💊 Récipe (Rp.)</button>
+              <button type="button" class="btn xs" id="secPillInd" onclick="cambiarVistaPreviaRecipe('ind')">📋 Indicaciones</button>
+            </div>
+            <div style="padding:16px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,0.25);">
+              <div style="width:100%;max-height:510px;display:flex;justify-content:center;align-items:center;overflow:hidden;border-radius:8px;background:#fff;">
+                <canvas id="secRecCanvas" style="max-width:100%;max-height:510px;object-fit:contain;"></canvas>
+              </div>
+            </div>
+            <div style="padding:16px;border-top:1px solid var(--bd);display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <button class="btn sm" onclick="descargarSeccionRecipeImagen()">📥 Descargar PNG</button>
+              <button class="btn sm" onclick="imprimirSeccionRecipe()">🖨️ Imprimir / PDF</button>
+              <button class="btn sm" onclick="guardarSeccionRecipeSolo()">💾 Guardar</button>
+              <div class="sp"></div>
+              <button class="btn sm pri" onclick="solicitarConfirmacionEnvioWhatsApp('seccion')">📲 Enviar por WhatsApp</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="ch" style="flex-wrap:wrap;gap:10px;">
+            <div><h3 style="margin:0;">Historial de Récipes Emitidos</h3></div>
+            <div class="r" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <input type="date" class="inp sm" id="secRecHistFecha" onchange="cargarHistorialRecipes(this.value)" style="width:140px;padding:3px 8px;">
+              <button type="button" class="btn xs pri" onclick="filtrarHistorialHoy()">Hoy</button>
+              <button type="button" class="btn xs" onclick="filtrarHistorialTodos()">Todos</button>
+              <input type="text" class="inp sm" id="secRecBusquedaHist" placeholder="Buscar paciente..." oninput="filtrarHistorialRecipes(this.value)" style="width:200px">
+            </div>
+          </div>
+          <div class="wrap">
+            <table class="tbl">
+              <thead><tr><th>Fecha</th><th>Paciente</th><th>Cédula</th><th>Teléfono</th><th>Prescripción</th><th>WhatsApp</th><th>Acciones</th></tr></thead>
+              <tbody id="secRecHistorialBody"></tbody>
+            </table>
+          </div>
+        </div>
+        </div>
+
+        <!-- ================= SUBVISTA: INFORMES MÉDICOS PSIQUIÁTRICOS ================= -->
+        <div id="paneInformes" style="display:none">
+          <div class="card pad" style="margin-bottom:16px">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <span style="font-size:12px;font-weight:700;color:var(--text2)">Plantilla clínica rápida:</span>
+                <button type="button" class="btn xs pri" id="btnTplEscolar" onclick="aplicarPlantillaInforme('escolar')">🏫 Escolar / Conducta Infantil</button>
+                <button type="button" class="btn xs" id="btnTplSeguro" onclick="aplicarPlantillaInforme('seguro')">🛡️ Seguro Médico / Reembolso</button>
+                <button type="button" class="btn xs" id="btnTplGeneral" onclick="aplicarPlantillaInforme('general')">📋 Institucional / General</button>
+                <button type="button" class="btn xs" id="btnTplConstancia" onclick="aplicarPlantillaInforme('constancia')">👨‍👩‍👧 Constancia Familiar</button>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px">
+                <span id="infEditBadge" class="tag t-amber" style="display:none">Editando informe</span>
+                <button type="button" class="btn xs" onclick="limpiarFormularioInforme()">🧹 Limpiar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="split2" style="grid-template-columns:1.18fr 1fr;gap:16px;margin-bottom:20px;align-items:start;">
+            <div class="stack">
+              <div class="card">
+                <div class="ch">
+                  <h3>1. Destinatario e Identificación</h3>
+                  <div class="r">
+                    <div class="seg" id="segInfTipo">
+                      <button type="button" class="on" onclick="seleccionarModoDestinatarioInforme('pac')">Paciente</button>
+                      <button type="button" onclick="seleccionarModoDestinatarioInforme('agenda')">Agenda WA</button>
+                      <button type="button" onclick="seleccionarModoDestinatarioInforme('libre')">Persona Libre</button>
+                    </div>
+                  </div>
+                </div>
+                <div style="padding:16px">
+                  <input type="hidden" id="secInfId">
+                  <input type="hidden" id="secInfVisitaId">
+                  <input type="hidden" id="secInfTipoDoc" value="escolar">
+                  <div class="row2">
+                    <div class="fld">
+                      <label>Especialista Emisor</label>
+                      <select class="sel" id="secInfDoc" onchange="actualizarPreviewInforme()"></select>
+                    </div>
+                    <div class="fld">
+                      <label>Fecha de Emisión *</label>
+                      <input type="date" class="inp" id="secInfFecha" onchange="actualizarPreviewInforme()">
+                    </div>
+                  </div>
+                  <div class="fld" id="fldInfPacSel">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+                      <label style="margin:0">Seleccionar Paciente</label>
+                      <button type="button" class="btn xs" onclick="traerUltimaBitacoraInforme()" title="Autocompletar motivo, diagnóstico, estado mental y medicación desde la última visita">📥 Traer última bitácora</button>
+                    </div>
+                    <select class="sel" id="secInfPacSelect" onchange="alSeleccionarPacienteInforme(this.value)"></select>
+                  </div>
+                  <div class="fld" id="fldInfAgendaSel" style="display:none">
+                    <label>Seleccionar Contacto Agenda WA</label>
+                    <select class="sel" id="secInfAgendaSelect" onchange="alSeleccionarAgendaInforme(this.value)"></select>
+                  </div>
+                  <div class="row2">
+                    <div class="fld"><label>Nombre y Apellido *</label><input class="inp" id="secInfNombre" oninput="actualizarPreviewInforme()"></div>
+                    <div class="fld"><label>Cédula / C.I. Escolar</label><input class="inp" id="secInfCi" oninput="actualizarPreviewInforme()"></div>
+                  </div>
+                  <div class="row3">
+                    <div class="fld"><label>Fecha Nacimiento</label><input type="date" class="inp" id="secInfFechaNac" onchange="recalcularEdadInforme()"></div>
+                    <div class="fld"><label>Edad</label><input class="inp" id="secInfEdad" placeholder="Ej: 8 años" oninput="actualizarPreviewInforme()"></div>
+                    <div class="fld"><label>WhatsApp</label><input class="inp" id="secInfTel" placeholder="58414..."></div>
+                  </div>
+                  <div class="row2">
+                    <div class="fld"><label>Representante Legal (si aplica)</label><input class="inp" id="secInfRepresentante" placeholder="Madre / Padre / Tutor" oninput="actualizarPreviewInforme()"></div>
+                    <div class="fld"><label id="lblInfGrado">Grado / Año Escolar (o Póliza)</label><input class="inp" id="secInfGrado" placeholder="Ej: 3er Grado · Secc. B / Póliza #" oninput="actualizarPreviewInforme()"></div>
+                  </div>
+                  <div class="row2">
+                    <div class="fld"><label>A la atención de</label><input class="inp" id="secInfDirigido" placeholder="Dirección, Orientación / Auditoría Médica" oninput="actualizarPreviewInforme()"></div>
+                    <div class="fld"><label>Institución / Colegio / Seguro</label><input class="inp" id="secInfInstitucion" placeholder="Nombre del plantel o aseguradora" oninput="actualizarPreviewInforme()"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="ch"><h3>2. Cuerpo Clínico Psiquiátrico</h3></div>
+                <div style="padding:16px">
+                  <div class="fld">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+                      <label style="margin:0">1. Motivo de Consulta y Propósito del Informe *</label>
+                      <div style="display:flex;gap:4px">
+                        <button type="button" class="btn xs" onclick="insertarAtajoInforme('secInfMotivo', 'motivo_escolar')">+ Escolar</button>
+                        <button type="button" class="btn xs" onclick="insertarAtajoInforme('secInfMotivo', 'motivo_seguro')">+ Seguro</button>
+                      </div>
+                    </div>
+                    <textarea class="inp" id="secInfMotivo" style="min-height:76px;font-size:13px" oninput="actualizarPreviewInforme()" placeholder="Motivo por el que se solicita el informe y síntomas relevantes..."></textarea>
+                  </div>
+
+                  <div class="fld">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+                      <label style="margin:0">2. Antecedentes Clínicos y Metodología de Evaluación</label>
+                      <button type="button" class="btn xs" onclick="insertarAtajoInforme('secInfAntecedentes', 'ant_metodologia')">+ Metodología clínica</button>
+                    </div>
+                    <textarea class="inp" id="secInfAntecedentes" style="min-height:70px;font-size:13px" oninput="actualizarPreviewInforme()" placeholder="Antecedentes del desarrollo/familiares, tiempo de seguimiento, entrevista clínica, escalas aplicadas..."></textarea>
+                  </div>
+
+                  <div class="fld">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+                      <label style="margin:0">3. Evaluación Psiquiátrica y Estado Mental Actual</label>
+                      <div style="display:flex;gap:4px;flex-wrap:wrap">
+                        <button type="button" class="btn xs" onclick="insertarAtajoInforme('secInfExamenMental', 'mse_tdah')">+ TDAH/Impuls.</button>
+                        <button type="button" class="btn xs" onclick="insertarAtajoInforme('secInfExamenMental', 'mse_ansiedad')">+ Ansiedad</button>
+                        <button type="button" class="btn xs" onclick="insertarAtajoInforme('secInfExamenMental', 'mse_tea')">+ TEA/Sensorial</button>
+                      </div>
+                    </div>
+                    <textarea class="inp" id="secInfExamenMental" style="min-height:80px;font-size:13px" oninput="actualizarPreviewInforme()" placeholder="Apariencia, atención, área afectiva, regulación conductual e interacción social..."></textarea>
+                  </div>
+
+                  <div class="fld">
+                    <label>4. Impresión Diagnóstica (Codificación CIE-10 / DSM-5)</label>
+                    <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px">
+                      <button type="button" class="btn xs" onclick="seleccionarCie10Informe('F90.0', 'Trastorno por Déficit de Atención e Hiperactividad (TDAH)')">F90.0 TDAH</button>
+                      <button type="button" class="btn xs" onclick="seleccionarCie10Informe('F84.0', 'Trastorno del Espectro Autista (TEA)')">F84.0 TEA</button>
+                      <button type="button" class="btn xs" onclick="seleccionarCie10Informe('F41.1', 'Trastorno de Ansiedad Generalizada')">F41.1 Ansiedad</button>
+                      <button type="button" class="btn xs" onclick="seleccionarCie10Informe('F43.2', 'Trastorno de Adaptación')">F43.2 Adaptación</button>
+                      <button type="button" class="btn xs" onclick="seleccionarCie10Informe('F91.3', 'Trastorno Negativista Desafiante')">F91.3 TND</button>
+                      <button type="button" class="btn xs" onclick="seleccionarCie10Informe('F93.8', 'Otros Trastornos Emocionales en la Niñez')">F93.8 Emocional Inf.</button>
+                      <button type="button" class="btn xs" onclick="seleccionarCie10Informe('F32.1', 'Episodio Depresivo Moderado')">F32.1 Depresión</button>
+                      <button type="button" class="btn xs" onclick="seleccionarCie10Informe('Z55.9', 'Necesidades Específicas de Apoyo Educativo')">Z55.9 Apoyo Esc.</button>
+                    </div>
+                    <div class="row2" style="grid-template-columns:130px 1fr">
+                      <input class="inp" id="secInfCie10" placeholder="CIE-10 (F90.0)" oninput="actualizarPreviewInforme()">
+                      <input class="inp" id="secInfDiagnostico" placeholder="Diagnóstico clínico completo" oninput="actualizarPreviewInforme()">
+                    </div>
+                  </div>
+
+                  <div class="fld">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+                      <label style="margin:0">5. Tratamiento y Manejo Terapéutico Actual</label>
+                      <label style="display:flex;align-items:center;gap:5px;font-size:11.5px;margin:0;cursor:pointer;color:var(--text2)">
+                        <input type="checkbox" id="secInfIncluirTrat" checked onchange="actualizarPreviewInforme()"> Incluir en el informe
+                      </label>
+                    </div>
+                    <textarea class="inp" id="secInfTratamiento" style="min-height:64px;font-size:13px" oninput="actualizarPreviewInforme()" placeholder="Psicoterapia, abordaje psicopedagógico y/o esquema farmacológico (para colegio puede desmarcarse si desea mantener reserva)..."></textarea>
+                  </div>
+
+                  <div class="fld">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+                      <label style="margin:0">6. Conclusiones Clínicas</label>
+                      <div style="display:flex;gap:4px">
+                        <button type="button" class="btn xs" onclick="insertarAtajoInforme('secInfConclusiones', 'concl_escolar')">+ Explicación conductual</button>
+                        <button type="button" class="btn xs" onclick="insertarAtajoInforme('secInfConclusiones', 'concl_seguro')">+ Necesidad médica</button>
+                      </div>
+                    </div>
+                    <textarea class="inp" id="secInfConclusiones" style="min-height:74px;font-size:13px" oninput="actualizarPreviewInforme()" placeholder="Síntesis explicativa para docentes/aseguradora..."></textarea>
+                  </div>
+
+                  <div class="fld">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+                      <label style="margin:0">7. Recomendaciones y Adaptaciones Solicitadas *</label>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px">
+                      <button type="button" class="btn xs" onclick="insertarAtajoInforme('secInfRecomendaciones', 'rec_ubicacion')">+ Ubicación preferencial</button>
+                      <button type="button" class="btn xs" onclick="insertarAtajoInforme('secInfRecomendaciones', 'rec_fraccionar')">+ Fraccionar tareas</button>
+                      <button type="button" class="btn xs" onclick="insertarAtajoInforme('secInfRecomendaciones', 'rec_tiempo')">+ Flexibilizar tiempo</button>
+                      <button type="button" class="btn xs" onclick="insertarAtajoInforme('secInfRecomendaciones', 'rec_positivo')">+ Manejo conductual positivo</button>
+                      <button type="button" class="btn xs" onclick="insertarAtajoInforme('secInfRecomendaciones', 'rec_equipo')">+ Articulación Orientación</button>
+                      <button type="button" class="btn xs" onclick="insertarAtajoInforme('secInfRecomendaciones', 'rec_seguro')">+ Continuidad Seguro</button>
+                    </div>
+                    <textarea class="inp" id="secInfRecomendaciones" style="min-height:110px;font-size:13px" oninput="actualizarPreviewInforme()" placeholder="Adaptaciones curriculares, pautas en aula o justificación de terapias/controles..."></textarea>
+                  </div>
+
+                  <div class="fld" style="margin-bottom:0">
+                    <label>8. Vigencia y Próximo Control</label>
+                    <input class="inp" id="secInfVigencia" value="Vigencia clínica de 6 meses. Se sugiere reevaluación psiquiátrica de seguimiento trimestral." oninput="actualizarPreviewInforme()">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="display:flex;flex-direction:column;position:sticky;top:12px;">
+              <div class="ch">
+                <h3>Vista Previa Documento Oficial</h3>
+                <div class="r"><span class="tag t-blue" id="secInfPreviewTipoTag">Escolar / Psicopedagógico</span></div>
+              </div>
+              <div style="padding:14px;background:rgba(0,0,0,0.28);max-height:720px;overflow-y:auto;">
+                <div id="secInfPreviewPaper" style="background:#fff;color:#0f172a;border-radius:6px;padding:20px 22px;font-family:'Segoe UI',Arial,sans-serif;font-size:11.5px;line-height:1.45;box-shadow:0 4px 18px rgba(0,0,0,0.35);"></div>
+              </div>
+              <div style="padding:14px 16px;border-top:1px solid var(--bd);display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <button type="button" class="btn sm pri" id="btnGuardarInforme" onclick="guardarInformeMedico()">💾 Guardar (Panel + Drive)</button>
+                <button type="button" class="btn sm" onclick="descargarPdfInformeActual()">📄 Descargar PDF</button>
+                <button type="button" class="btn sm" onclick="imprimirInformeActual()">🖨️ Imprimir</button>
+                <button type="button" class="btn sm" onclick="solicitarEnvioWaInformeActual()">📲 Enviar PDF WA</button>
+                <a id="btnInfVerDrive" href="#" target="_blank" class="btn sm" style="display:none;text-decoration:none;">☁️ Ver en Drive</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="ch" style="flex-wrap:wrap;gap:10px;">
+              <div><h3 style="margin:0;">Historial de Informes Médicos Emitidos</h3></div>
+              <div class="r" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <select class="sel sm" id="secInfHistTipo" onchange="cargarHistorialInformes()" style="width:140px;padding:4px 8px">
+                  <option value="">Todos los tipos</option>
+                  <option value="escolar">Escolar</option>
+                  <option value="seguro">Seguro Médico</option>
+                  <option value="general">Institucional</option>
+                  <option value="constancia">Constancia</option>
+                </select>
+                <input type="date" class="inp sm" id="secInfHistFecha" onchange="cargarHistorialInformes(this.value)" style="width:140px;padding:3px 8px;">
+                <button type="button" class="btn xs pri" onclick="filtrarInformesTodos()">Todos</button>
+                <input type="text" class="inp sm" id="secInfBusquedaHist" placeholder="Buscar paciente o CIE-10..." oninput="filtrarHistorialInformes(this.value)" style="width:200px">
+              </div>
+            </div>
+            <div class="wrap">
+              <table class="tbl">
+                <thead><tr><th>Fecha</th><th>Tipo</th><th>Paciente / Rep.</th><th>Destino / Institución</th><th>Diagnóstico (CIE-10)</th><th>Estado / Drive</th><th>Acciones</th></tr></thead>
+                <tbody id="secInfHistorialBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TIPOS DE CONSULTA ================= -->
+      <section class="view" id="v-tra">
+        <div class="card">
+          <div class="ch"><h3>Catálogo de Tipos de Consulta Psiquiátrica</h3>
+            <div class="r"><button class="btn sm pri" onclick="openM('mTra')">+ Nuevo tipo de consulta</button></div></div>
+          <div class="wrap"><table class="tbl">
+            <thead><tr><th>Servicio / Consulta</th><th>Categoría</th><th>Duración</th><th>Buffer</th><th>Sesiones</th><th>Tarifa ref.</th><th>Acciones</th></tr></thead>
+            <tbody id="traBody"></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- ================= REPORTES ================= -->
+      <section class="view" id="v-rep">
+        <div class="kpis" style="margin-bottom:16px">
+          <div class="card kpi"><div class="lab">Consultas del mes</div><div class="num" id="repKpiCitas">—</div><div class="fo" id="repKpiCitasFo"></div></div>
+          <div class="card kpi"><div class="lab">Pacientes nuevos</div><div class="num" id="repKpiNuevos">—</div><div class="fo" id="repKpiNuevosFo"></div></div>
+          <div class="card kpi"><div class="lab">Cancelaciones / Inasist.</div><div class="num" id="repKpiInas">—</div><div class="fo" id="repKpiInasFo"></div></div>
+          <div class="card kpi"><div class="lab">Ocupación del día</div><div class="num" id="repKpiOcup">—</div><div class="fo" id="repKpiOcupFo"></div></div>
+          <div class="card kpi"><div class="lab">Atendidos por Bot</div><div class="num" id="repKpiBot">—</div><div class="fo" id="repKpiBotFo"></div></div>
+        </div>
+        <div class="split2">
+          <div class="card"><div class="ch"><h3>Motivos de consulta más frecuentes</h3></div><div style="padding:16px" id="repBars"></div></div>
+          <div class="card"><div class="ch"><h3>Actividad · Dra. Ariagnes Corona</h3></div><div style="padding:16px" id="repDoc"></div></div>
+        </div>
+      </section>
+
+      <!-- ================= CONFIGURACION & FAQ SIN IA ================= -->
+      <section class="view" id="v-cfg">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:15px">
+          <button class="btn pri" style="padding:10px 20px;font-weight:bold" onclick="guardarTodaLaConfig()">💾 Guardar toda la configuración</button>
+        </div>
+
+        <div class="split2">
+          <div class="stack">
+            <!-- IDENTIDAD DEL CONSULTORIO -->
+            <div class="card">
+              <div class="ch"><h3>🏢 Identidad del Consultorio Psiquiátrico</h3><div class="r"><button class="btn sm pri" onclick="guardarTodaLaConfig()">💾 Guardar</button></div></div>
+              <div style="padding:16px">
+                <div class="row2">
+                  <div class="fld"><label>Nombre del Consultorio</label><input class="inp" id="cfgClinicaNombre"></div>
+                  <div class="fld"><label>Subtítulo</label><input class="inp" id="cfgClinicaSubtitulo"></div>
+                </div>
+                <div class="row3">
+                  <div class="fld"><label>Ciudad / Sede</label><input class="inp" id="cfgClinicaCiudad"></div>
+                  <div class="fld"><label>Moneda</label><input class="inp" id="cfgClinicaMoneda" value="$"></div>
+                  <div class="fld"><label>Costo Consulta Base</label><input class="inp" id="cfgCostoConsulta" value="40"></div>
+                </div>
+                <div class="fld"><label>Dirección Completa (para FAQ sin IA y Récipes)</label><input class="inp" id="cfgClinicaDireccion" placeholder="Ej: Av. Bolívar, Torre Médica, Piso 3, Consultorio 3B"></div>
+                <div class="row2">
+                  <div class="fld"><label>Horario de Atención (Texto para Bot/FAQ)</label><input class="inp" id="cfgHorarioTexto"></div>
+                  <div class="fld"><label>Teléfono Principal</label><input class="inp" id="cfgClinicaTelefono"></div>
+                </div>
+                <div class="fld" style="margin-bottom:0">
+                  <label>📱 WhatsApp de la Secretaria (Validación, confirmaciones y alertas de citas)</label>
+                  <input class="inp" id="cfgSecretariaWa" placeholder="Ej: 584141234567 (recibe alertas de nuevas citas, cambios y anulaciones)">
+                  <span style="font-size:11px;color:var(--text2);display:block;margin-top:4px">Cada cita creada, modificada o eliminada enviará un mensaje a este número con nombre, apellido, cédula, fecha y horario del paciente.</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- RESPUESTAS AUTOMÁTICAS SIN IA (FAQ DETERMINÍSTICO) -->
+            <div class="card" style="border:1px solid rgba(0,230,118,0.35);">
+              <div class="ch">
+                <h3>⚡ Menú de Bienvenida & Respuestas Automáticas (Sin IA)</h3>
+                <div class="r"><button class="btn sm pri" onclick="abrirModalFaq()">+ Agregar Pregunta/Respuesta</button></div>
+              </div>
+              <div style="padding:16px">
+                <p class="hint" style="margin-bottom:12px">
+                  Al recibir un primer mensaje, el bot envía automáticamente un <b>Menú de Bienvenida</b> con todas las opciones activas abajo y deja como <b>última opción la Reserva de Citas con Inteligencia Artificial</b> (conectada al calendario local y Google Calendar). Todo lo demás se responde en milisegundos con <b>0 consumo de IA</b>. Variables: <code>{doctora}</code>, <code>{clinica_direccion}</code>, <code>{clinica_ciudad}</code>, <code>{moneda}</code>, <code>{costo_consulta}</code>, <code>{horario}</code>.
+                </p>
+                <div style="overflow-x:auto">
+                  <table class="tbl" style="width:100%;font-size:12px">
+                    <thead><tr><th>Tema (Orden del menú)</th><th>Palabras clave</th><th>Respuesta guardada</th><th>Estado</th><th style="text-align:right">Acciones</th></tr></thead>
+                    <tbody id="tblFaqConfigBody"></tbody>
+                  </table>
+                </div>
+                <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--bd)">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+                    <label style="font-size:12px;font-weight:600">👋 Mensaje de Bienvenida (editable y guardable):</label>
+                    <div style="display:flex;gap:6px">
+                      <button class="btn xs" onclick="restablecerMensajeBienvenida()">↺ Restablecer automático</button>
+                      <button class="btn xs pri" onclick="guardarMensajeBienvenida()">💾 Guardar Bienvenida</button>
+                    </div>
+                  </div>
+                  <p class="hint" style="margin-bottom:8px">
+                    Edita el texto directamente. Mantén <code>{opciones_menu}</code> para insertar automáticamente las preguntas activas y la reserva con IA al final. También puedes usar <code>{saludo_nombre}</code>, <code>{clinica_nombre}</code>, <code>{doctora}</code>, <code>{horario}</code>, <code>{moneda}</code>, <code>{costo_consulta}</code>.
+                  </p>
+                  <textarea class="inp" id="cfgBienvenidaPlantilla" rows="9" style="width:100%;font-family:inherit;font-size:12.5px;line-height:1.45" oninput="actualizarVistaPreviaBienvenidaLocal()"></textarea>
+                  <label style="font-size:11.5px;color:var(--text2);display:block;margin:8px 0 4px">👁️ Vista previa en vivo (cómo lo verá el paciente en WhatsApp):</label>
+                  <pre id="faqBienvenidaPreview" style="white-space:pre-wrap;font-family:inherit;font-size:12px;background:rgba(124,108,255,0.07);border:1px solid rgba(124,108,255,0.28);border-radius:8px;padding:10px;margin:0;color:var(--text)"></pre>
+                </div>
+                <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--bd)">
+                  <label style="font-size:12px;font-weight:600;display:block;margin-bottom:6px">🧪 Probar mensaje de paciente (Simulador):</label>
+                  <div style="display:flex;gap:8px">
+                    <input class="inp" id="faqSimInput" placeholder="Ej: hola | 1 | 2 | 6 | cuánto cuesta | quiero agendar cita" onkeydown="if(event.key==='Enter')probarSimuladorFaq()">
+                    <button class="btn sm pri" onclick="probarSimuladorFaq()">Probar</button>
+                  </div>
+                  <div id="faqSimResultado" style="margin-top:8px"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ESPECIALISTA -->
+            <div class="card">
+              <div class="ch"><h3>🩺 Especialista Tratante</h3></div>
+              <div style="padding:16px">
+                <table class="tbl" style="width:100%;font-size:12.5px">
+                  <thead><tr><th>Nombre</th><th>Especialidad</th><th>Color</th><th>WhatsApp</th><th>Registro / RIF</th><th>Estado</th><th style="text-align:right">Editar</th></tr></thead>
+                  <tbody id="tblDoctoresConfigBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="stack">
+            <!-- INTERRUPTOR BOT -->
+            <div class="card" style="border:1px solid rgba(124,108,255,0.35);">
+              <div class="ch"><h3>🤖 Interruptor General del Asistente</h3></div>
+              <div style="padding:16px;display:flex;justify-content:space-between;align-items:center;gap:10px">
+                <div class="muted" style="font-size:12px">Activa o pausa las respuestas automáticas (FAQ + Agente IA) en WhatsApp.</div>
+                <button class="btn pri" id="btnBotConfigToggle" onclick="toggleBotMaster()">🤖 Bot: Activo</button>
+              </div>
+            </div>
+
+            <!-- SYSTEM PROMPT -->
+            <div class="card"><div class="ch"><h3>🧠 System Prompt del Agente IA</h3><div class="r"><button class="btn sm pri" onclick="guardarTodaLaConfig()">💾 Guardar</button></div></div>
+              <div style="padding:16px">
+                <textarea id="cfgPrompt" style="min-height:180px;font-family:monospace;font-size:12px"></textarea>
+              </div>
+            </div>
+
+            <!-- MODELOS Y CREDENCIALES -->
+            <div class="card"><div class="ch"><h3>🔑 Rotación de IA Gratuita y Credenciales</h3><div class="r" style="gap:6px"><span id="groqStatusDot" style="font-size:11px"></span><button class="btn xs" onclick="forzarValidacionMejorModelo()">🔄 Probar</button><button class="btn xs pri" onclick="guardarTodaLaConfig()">💾 Guardar</button></div></div>
+              <div style="padding:16px">
+                <p class="hint" style="margin-bottom:10px">
+                  Si un modelo llega a su límite por minuto o día (<code>429</code>), el bot rota automáticamente entre: <b>Groq ↔ FreeLLMAPI</b>.
+                </p>
+                <div class="fld"><label>Modelo Preferido (arranca por este y luego rota)</label>
+                  <select class="sel" id="cfgGeminiModel">
+                    <optgroup label="Groq">
+                      <option value="openai/gpt-oss-120b">openai/gpt-oss-120b (Groq · Recomendado)</option>
+                      <option value="qwen/qwen3.8-27b">qwen/qwen3.8-27b (Groq)</option>
+                      <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile (Groq)</option>
+                      <option value="openai/gpt-oss-20b">openai/gpt-oss-20b (Groq)</option>
+                      <option value="llama-3.1-8b-instant">llama-3.1-8b-instant (Groq)</option>
+                    </optgroup>
+                    <optgroup label="FreeLLMAPI (Gateway unificado)">
+                      <option value="auto">auto (FreeLLMAPI · Enrutador automático)</option>
+                    </optgroup>
+                  </select>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:8px;background:rgba(124,108,255,0.08);border:1px solid rgba(124,108,255,0.3);margin-bottom:12px;flex-wrap:wrap">
+                  <div style="min-width:200px;flex:1">
+                    <div style="font-size:12.5px;font-weight:700" id="lblAutoValidacionEstado">🔄 Auto-validación diaria activa</div>
+                    <div class="muted" style="font-size:11.5px">Evalúa los modelos IA disponibles y escoge de inmediato el mejor. Última: <span id="lblUltimaValidacionModelo">—</span></div>
+                  </div>
+                  <div class="r" style="gap:6px">
+                    <button type="button" class="btn xs pri" id="btnAutoValidarAhora" onclick="activarYValidarMejorModelo()">⚡ Auto-validar y elegir mejor</button>
+                    <button type="button" class="btn xs" id="btnToggleAutoValidacion" onclick="toggleAutoValidacionDiaria()">🟢 Activa (Diaria)</button>
+                  </div>
+                </div>
+                <div class="row2">
+                  <div class="fld"><label>Temperatura</label><input class="inp" id="cfgTemp" type="number" step="0.1" min="0" max="1" value="0.3"></div>
+                  <div class="fld"><label>Máx. tokens</label><input class="inp" id="cfgMaxTokens" type="number" value="450"></div>
+                </div>
+                <div class="fld"><label>1. Groq API Key (gsk_...)</label><input class="inp" type="password" id="cfgGroqKey" placeholder="gsk_... (dejar igual o pegar nueva)"></div>
+                <div class="fld"><label>2. FreeLLMAPI Base URL</label><input class="inp" id="cfgFreellmapiUrl" value="http://127.0.0.1:3001/v1" placeholder="http://127.0.0.1:3001/v1"></div>
+                <div class="fld"><label>3. FreeLLMAPI API Key (Clave unificada)</label><input class="inp" type="password" id="cfgFreellmapiKey" placeholder="Pega tu clave unificada de FreeLLMAPI"></div>
+                <div class="row2">
+                  <div class="fld"><label>WhatsApp principal del consultorio</label><input class="inp" id="cfgClinicWa" placeholder="58414..."></div>
+                  <div class="fld"><label>Pausa automática del bot tras intervención humana (min)</label><input class="inp" id="cfgPauseMin" value="60"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- CONEXIONES Y HORARIO -->
+            <div class="card"><div class="ch"><h3>🔌 Estado de Conexiones y Restauración</h3></div>
+              <div style="padding:16px;display:flex;flex-direction:column;gap:10px">
+                <div class="kv"><span>WhatsApp (Evolution API)</span><div id="cfgWaContainer">Verificando...</div></div>
+                <div class="kv"><span>Google (Calendar + Drive)</span><div id="cfgGoogleContainer">Sin enlazar (Modo BD local)</div></div>
+                <div class="kv"><span>Agente IA + FAQ</span><div id="cfgAgenteIaContainer">Verificando...</div></div>
+                <div class="kv"><span>Base de Datos SQLite</span><div id="cfgDbContainer">Verificando...</div></div>
+                <div style="margin-top:6px;padding-top:12px;border-top:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+                  <div class="muted" style="font-size:11.5px;flex:1;min-width:200px">
+                    <b>Punto de restauración de pruebas:</b> borra pacientes, citas, visitas, récipes y chats de prueba dejando intactos tu bienvenida, FAQ y llaves.
+                  </div>
+                  <button class="btn sm" style="border-color:#ef4444;color:#ef4444" onclick="restaurarDatosPruebaACero()">🧹 Restaurar Datos a Cero</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= USUARIOS Y AUDITORÍA ================= -->
+      <section class="view" id="v-usr">
+        <div class="card">
+          <div class="ch"><h3>Personal con acceso al panel</h3>
+            <div class="r">
+              <button class="btn sm" onclick="doLogout()">Cerrar sesión</button>
+              <button class="btn sm pri" onclick="abrirModalUsuario()">+ Nuevo usuario</button>
+            </div>
+          </div>
+          <div class="wrap"><table class="tbl">
+            <thead><tr><th>Nombre</th><th>Correo</th><th>Login</th><th>Clave</th><th>Estado</th><th style="text-align:right">Acciones</th></tr></thead>
+            <tbody id="usrBody"></tbody></table></div>
+        </div>
+        <div class="card pad" style="margin-top:16px">
+          <div class="ch" style="padding:0 0 10px;border-bottom:1px solid var(--bd);margin-bottom:12px">
+            <h3 style="font-size:15px;margin:0">Bitácora de Auditoría Clínica</h3>
+            <div class="r"><button class="btn xs" onclick="cargarAuditoriaPanel()">🔄 Actualizar</button></div>
+          </div>
+          <div id="audit"></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- DRAWER -->
+<div class="drw" id="drw">
+  <div class="drwh"><h3 style="font-size:15px;font-weight:650" id="drwT">Detalle</h3><div class="sp"></div><button class="btn ico sm" onclick="closeDrw()">✕</button></div>
+  <div style="padding:16px" id="drwB"></div>
+</div>
+
+<!-- MODAL FAQ SIN IA -->
+<div class="ov" id="mFaq"><div class="mo" style="max-width:560px">
+  <div class="moh"><h3 id="mFaqTituloModal">⚡ Respuesta Automática (Sin IA)</h3><div class="sp"></div><button class="btn ico sm" onclick="closeM('mFaq')">✕</button></div>
+  <div class="mob">
+    <input type="hidden" id="mFaqId">
+    <div class="fld"><label>Título / Tema *</label><input class="inp" id="mFaqTitulo" placeholder="Ej: Requisitos Primera Consulta"></div>
+    <div class="fld"><label>Palabras clave que activan la respuesta (separadas por coma) *</label><input class="inp" id="mFaqPalabras" placeholder="ej: requisitos, llevar, primera vez, documentos"></div>
+    <div class="fld"><label>Respuesta exacta guardada *</label><textarea class="inp" id="mFaqRespuesta" style="min-height:110px" placeholder="Escribe la respuesta... Puedes usar {doctora}, {clinica_direccion}, {costo_consulta}, {horario}."></textarea></div>
+    <div class="row2">
+      <div class="fld"><label>Prioridad (menor = primero)</label><input class="inp" type="number" id="mFaqPrioridad" value="50"></div>
+      <div class="fld"><label style="display:flex;align-items:center;gap:8px;margin-top:24px"><input type="checkbox" id="mFaqActivo" checked> Activa</label></div>
+    </div>
+  </div>
+  <div class="mof"><button class="btn" onclick="closeM('mFaq')">Cancelar</button><button class="btn pri" onclick="guardarFaqModal()">💾 Guardar Regla</button></div>
+</div></div>
+
+<!-- MODAL CITA MANUAL -->
+<div class="ov" id="mCitaManual"><div class="mo" style="max-width:500px">
+  <div class="moh"><h3>Agendar Consulta Manual</h3><div class="sp"></div><button class="btn ico sm" onclick="closeM('mCitaManual')">✕</button></div>
+  <div class="mob">
+    <div style="margin-bottom:15px;display:flex;gap:15px">
+      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;"><input type="radio" name="mCitaManualTipo" value="existente" checked onchange="toggleCitaManualTipo()"> Paciente Existente</label>
+      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;"><input type="radio" name="mCitaManualTipo" value="nuevo" onchange="toggleCitaManualTipo()"> Paciente Nuevo</label>
+    </div>
+    <div id="mCitaManual_SecExistente">
+      <label style="display:block;margin-bottom:4px;font-weight:600;">Buscar Paciente (Nombre o Cédula)</label>
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <input type="text" id="mCitaManual_BuscarCi" placeholder="Escribe nombre o cédula..." style="flex:1;padding:8px 10px" onkeydown="if(event.key==='Enter'){event.preventDefault();buscarPacienteManual();}">
+        <button type="button" class="btn sm pri" onclick="buscarPacienteManual()">Buscar</button>
+      </div>
+      <div id="mCitaManual_ResBusc" style="margin-bottom:12px;font-size:13px"></div>
+    </div>
+    <div class="row2">
+      <div class="fld"><label>Fecha</label><input type="date" id="mCitaManual_F" class="inp"></div>
+      <div class="fld"><label>Hora</label><select id="mCitaManual_H" class="sel"></select></div>
+    </div>
+    <div class="row2">
+      <div class="fld"><label>Especialista</label><select id="mCitaManual_Doc" class="sel"></select></div>
+      <div class="fld"><label>Tipo de Consulta</label><select id="mCitaManual_Trat" class="sel"></select></div>
+    </div>
+    <div class="fld"><label>Nota</label><input type="text" id="mCitaManual_Nota" class="inp" placeholder="Ej: Teleconsulta / Primera vez..."></div>
+  </div>
+  <div class="mof"><button class="btn pri" onclick="guardarCitaManual()">Guardar Consulta</button></div>
+</div></div>
+
+<!-- MODAL REPROGRAMAR -->
+<div class="ov" id="mRep"><div class="mo">
+  <div class="moh"><h3>Reprogramar consulta</h3><div class="sp"></div><button class="btn ico sm" onclick="closeM('mRep')">✕</button></div>
+  <div class="mob">
+    <div class="card pad" style="box-shadow:none;margin-bottom:14px">
+      <div class="kv"><span>Paciente</span><span id="rpNm"></span></div>
+      <div class="kv"><span>Cita actual</span><span id="rpOld"></span></div>
+      <div class="kv"><span>Servicio</span><span id="rpTra"></span></div>
+    </div>
+    <div class="row2">
+      <div class="fld"><label>Nueva fecha</label><input type="date" class="inp" id="rpF" onchange="prevMsg()"></div>
+      <div class="fld"><label>Nueva hora</label><select class="sel" id="rpH" onchange="prevMsg()"></select></div>
+    </div>
+    <div class="fld"><label>Vista previa del aviso</label><div class="prev" id="rpPrev"></div></div>
+  </div>
+  <div class="mof"><button class="btn" onclick="closeM('mRep')">Cancelar</button>
+    <button class="btn pri" onclick="doRep()">Reprogramar</button>
+    <button class="btn" style="color:#ff5252" onclick="cancelarCita(document.getElementById('mRep').dataset.c)">Cancelar cita</button></div>
+</div></div>
+
+<!-- MODAL WHATSAPP DIRECTO -->
+<div class="ov" id="mWa"><div class="mo">
+  <div class="moh"><h3>Enviar WhatsApp</h3><div class="sp"></div><button class="btn ico sm" onclick="closeM('mWa')">✕</button></div>
+  <div class="mob">
+    <div class="fld"><label>Para</label><input class="inp" id="waTo" readonly></div>
+    <div class="fld"><label>Plantilla</label>
+      <select class="sel" id="waTpl" onchange="fillWa()">
+        <option>Recordatorio de cita</option><option>Confirmar asistencia</option>
+        <option>Indicaciones post operatorias</option><option>Enviar presupuesto</option><option>Mensaje libre</option>
+      </select></div>
+    <div class="fld" style="margin-bottom:0"><label>Mensaje</label><textarea id="waTx" style="min-height:130px"></textarea></div>
+  </div>
+  <div class="mof"><button class="btn" onclick="closeM('mWa')">Cancelar</button><button class="btn pri" onclick="sendWaModal()">Enviar</button></div>
+</div></div>
+
+<!-- MODAL QR WA -->
+<div class="ov" id="mQrWa"><div class="mo" style="max-width:420px;text-align:center">
+  <div class="moh"><h3>Conectar WhatsApp</h3><div class="sp"></div><button class="btn ico sm" onclick="closeM('mQrWa')">✕</button></div>
+  <div class="mob" style="padding:20px;display:flex;flex-direction:column;align-items:center">
+    <div id="waQrContainer" style="width:240px;height:240px;background:rgba(255,255,255,0.05);border-radius:16px;display:flex;align-items:center;justify-content:center;border:1px solid var(--bd)">Cargando QR...</div>
+  </div>
+  <div class="mof"><button class="btn" onclick="closeM('mQrWa')">Cerrar</button></div>
+</div></div>
+
+<!-- MODAL NUEVO PACIENTE -->
+<div class="ov" id="mPac"><div class="mo" style="max-width:680px;width:95vw;max-height:90vh;display:flex;flex-direction:column;">
+  <div class="moh"><h3 style="margin:0;">👥 Nuevo Paciente · Ficha Psiquiátrica</h3><div class="sp"></div><button class="btn ico sm" onclick="closeM('mPac')">✕</button></div>
+  <div class="mob" style="overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;">
+    <div class="row2">
+      <div class="fld"><label>Nombre *</label><input class="inp" id="pN"></div>
+      <div class="fld"><label>Apellido *</label><input class="inp" id="pA"></div>
+    </div>
+    <div class="row2">
+      <div class="fld"><label>Cédula *</label><input class="inp" id="pCi" placeholder="V-12345678"></div>
+      <div class="fld"><label>Fecha de Nacimiento</label><input type="date" class="inp" id="pNac"></div>
+    </div>
+    <div class="row2">
+      <div class="fld"><label>Teléfono WhatsApp *</label><input class="inp" id="pTel" placeholder="584141234567"></div>
+      <div class="fld"><label>Correo Electrónico</label><input class="inp" id="pCorreo"></div>
+    </div>
+    <div class="row2">
+      <div class="fld"><label>Dirección / Ciudad</label><input class="inp" id="pDir"></div>
+      <div class="fld"><label>Especialista</label><select class="sel" id="pDoc_new"></select></div>
+    </div>
+    <div class="fld"><label>Motivo de Consulta Inicial</label><input class="inp" id="pMotivoIni" placeholder="Ej: Ansiedad, insomnio, evaluación..."></div>
+    <div class="row2">
+      <div class="fld"><label>Antecedentes Psiquiátricos</label><input class="inp" id="pAntPsiq" placeholder="Ninguno referido"></div>
+      <div class="fld"><label>Red de Apoyo / Contacto</label><input class="inp" id="pRedApoyo" placeholder="Ej: Familiar cercano y teléfono"></div>
+    </div>
+    <div class="row3">
+      <div class="fld"><label>Alergias</label><input class="inp" id="pAlerg" value="Ninguna conocida"></div>
+      <div class="fld"><label>Enfermedades Médicas</label><input class="inp" id="pEnf" value="Ninguna"></div>
+      <div class="fld"><label>Medicación Actual</label><input class="inp" id="pMed" value="Ninguna"></div>
+    </div>
+    <div class="fld"><label>Hábitos</label><input class="inp" id="pHab" placeholder="Tabaco, alcohol, sueño..."></div>
+    <div id="mPac_SecCita" style="border-top:1px solid var(--bd);padding-top:12px;">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600">
+        <input type="checkbox" id="mPac_CheckAgendar" onchange="toggleSeccionCitaPac()"> Agendar cita de una vez
+      </label>
+      <div id="mPac_CamposCita" style="display:none;flex-direction:column;gap:10px;margin-top:10px">
+        <div class="row2">
+          <div class="fld"><label>Fecha</label><input type="date" class="inp" id="mPac_F"></div>
+          <div class="fld"><label>Hora</label><select class="sel" id="mPac_H"></select></div>
+        </div>
+        <div class="row2">
+          <div class="fld"><label>Tipo de Consulta</label><select class="sel" id="mPac_Trat"></select></div>
+          <div class="fld"><label>Nota</label><input class="inp" id="mPac_Nota"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mof"><button class="btn" onclick="closeM('mPac')">Cancelar</button><button class="btn pri" onclick="addPac()">✓ Guardar Paciente</button></div>
+</div></div>
+
+<!-- MODAL ADJUNTO -->
+<div class="ov" id="mAdjunto"><div class="mo" style="max-width:480px">
+  <div class="moh"><h3>📎 Adjuntar Estudio o Informe</h3><div class="sp"></div><button class="btn ico sm" onclick="closeM('mAdjunto')">✕</button></div>
+  <div class="mob">
+    <div class="fld"><label>Tipo</label>
+      <select class="sel" id="adjTipo">
+        <option>Informe Psicológico / Psiquiátrico</option>
+        <option>Laboratorio Clínico / Perfil Tiroideo</option>
+        <option>Neuroimagen / EEG</option>
+        <option>Otro documento</option>
+      </select>
+    </div>
+    <div class="fld"><label>Descripción</label><input class="inp" id="adjDesc" placeholder="Ej: Perfil tiroideo marzo 2026"></div>
+    <input type="file" id="adjFileInput" accept="image/*,.pdf" onchange="previsualizarAdjunto(this)">
+    <div id="adjPreviewBox" style="display:none;margin-top:10px"><img id="adjPreviewImg" style="max-width:100%;max-height:160px"><div id="adjPreviewName" class="muted"></div></div>
+  </div>
+  <div class="mof"><button class="btn" onclick="closeM('mAdjunto')">Cancelar</button><button class="btn pri" onclick="confirmarGuardarAdjunto()">✓ Adjuntar</button></div>
+</div></div>
+
+<!-- MODAL TIPO DE CONSULTA -->
+<div class="ov" id="mTra"><div class="mo">
+  <div class="moh"><h3>Tipo de Consulta Psiquiátrica</h3><div class="sp"></div><button class="btn ico sm" onclick="closeM('mTra')">✕</button></div>
+  <div class="mob">
+    <div class="fld"><label>Nombre *</label><input class="inp" id="ntN" placeholder="Ej: Consulta Psiquiátrica de Seguimiento"></div>
+    <div class="row3">
+      <div class="fld"><label>Categoría</label><select class="sel" id="ntC"><option>Evaluación</option><option>Seguimiento</option><option>Psicoterapia</option><option>Telepsiquiatría</option><option>Informes</option><option>Urgencia</option><option>Farmacología</option></select></div>
+      <div class="fld"><label>Duración (min)</label><input type="number" class="inp" id="ntM" value="45"></div>
+      <div class="fld"><label>Sesiones</label><input type="number" class="inp" id="ntS" value="1"></div>
+    </div>
+    <div class="fld"><label>Tarifa referencial (USD)</label><input type="number" class="inp" id="ntP" value="40"></div>
+  </div>
+  <div class="mof"><button class="btn" onclick="closeM('mTra')">Cancelar</button><button class="btn pri" onclick="addTra()">Guardar servicio</button></div>
+</div></div>
+
+<!-- MODAL RÉCIPE -->
+<div class="ov" id="mRecipe"><div class="mo" style="max-width:960px;width:95vw;max-height:92vh;display:flex;flex-direction:column;">
+  <div class="moh"><h3 style="margin:0;">💊 Emisión de Récipe Psiquiátrico — Dra. Ariagnes Corona</h3><div class="sp"></div><button class="btn ico sm" onclick="closeM('mRecipe')">✕</button></div>
+  <div class="mob" style="display:grid;grid-template-columns:1.1fr 1fr;gap:20px;overflow-y:auto;padding:16px;">
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <select class="sel" id="recDoc" style="display:none"></select>
+      <div class="row2">
+        <div class="fld"><label>Paciente</label><input class="inp" id="recPacNombre" readonly></div>
+        <div class="fld"><label>Cédula</label><input class="inp" id="recPacCi" readonly></div>
+      </div>
+      <div class="row2">
+        <div class="fld"><label>Fecha</label><input type="date" class="inp" id="recFecha" onchange="actualizarPreviewRecipe()"></div>
+        <div class="fld"><label>WhatsApp</label><input class="inp" id="recPacTel"></div>
+      </div>
+      <div class="fld">
+        <label>Medicamentos (Rp.)</label>
+        <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px">
+          <button type="button" class="btn xs" onclick="insertarMedAtajo('1. Sertralina 50 mg (Tabletas)\n   Tomar 1 tableta diaria en la mañana.')">+ Sertralina</button>
+          <button type="button" class="btn xs" onclick="insertarMedAtajo('1. Escitalopram 10 mg (Tabletas)\n   Tomar 1 tableta diaria en la mañana.')">+ Escitalopram</button>
+          <button type="button" class="btn xs" onclick="insertarMedAtajo('1. Quetiapina 25 mg (Tabletas)\n   Tomar 1 tableta antes de dormir.')">+ Quetiapina</button>
+          <button type="button" class="btn xs" onclick="insertarMedAtajo('1. Clonazepam 0.5 mg (Comprimidos)\n   Tomar 1/2 comprimido en la noche.')">+ Clonazepam</button>
+        </div>
+        <textarea class="inp" id="recMedicamentos" style="min-height:95px" oninput="alCambiarTextoRecipe()"></textarea>
+      </div>
+      <div id="recAlertaPsicotropico" style="display:none;padding:8px 12px;background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.45);border-radius:8px;font-size:11.5px;color:#fde68a;">
+        ⚠️ Medicamento controlado / psicotrópico: verificar requisito de récipe físico especial según normativa vigente.
+      </div>
+      <div class="fld"><label>Indicaciones Terapéuticas</label><textarea class="inp" id="recIndicaciones" style="min-height:85px" oninput="actualizarPreviewRecipe()"></textarea></div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;background:rgba(0,0,0,0.25);border-radius:10px;padding:12px;">
+      <div style="display:flex;gap:6px;margin-bottom:8px;width:100%;">
+        <button type="button" class="btn xs pri" id="modPillRp" onclick="cambiarVistaPreviaModalRecipe('rp')">💊 Récipe (Rp.)</button>
+        <button type="button" class="btn xs" id="modPillInd" onclick="cambiarVistaPreviaModalRecipe('ind')">📋 Indicaciones</button>
+      </div>
+      <div style="width:100%;max-height:460px;display:flex;justify-content:center;background:#fff;border-radius:6px;overflow:hidden;">
+        <canvas id="recCanvas" style="max-width:100%;max-height:460px;object-fit:contain;"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="mof" style="gap:8px;">
+    <button class="btn sm" onclick="closeM('mRecipe')">Cerrar</button>
+    <div class="sp"></div>
+    <button class="btn sm" onclick="descargarRecipeImagen()">📥 Descargar PNG</button>
+    <button class="btn sm" onclick="imprimirRecipe()">🖨️ Imprimir / PDF</button>
+    <button class="btn sm" onclick="guardarModalRecipeSolo()">💾 Guardar</button>
+    <button class="btn sm pri" onclick="solicitarConfirmacionEnvioWhatsApp('modal')">📲 Enviar WA</button>
+  </div>
+</div></div>
+
+<!-- MODAL CONFIRMAR ENVÍO WA RÉCIPE -->
+<div class="ov" id="mConfirmarEnvioRecipeWA"><div class="mo" style="max-width:480px">
+  <div class="moh"><h3>📲 Enviar Récipe por WhatsApp</h3><div class="sp"></div><button class="btn ico sm" onclick="closeM('mConfirmarEnvioRecipeWA')">✕</button></div>
+  <div class="mob">
+    <div style="margin-bottom:12px"><b id="recConfirmNombrePac"></b><div class="muted" id="recConfirmDetalleDoc"></div></div>
+    <label id="lblConfirmDestAlm" style="display:flex;gap:8px;padding:10px;border:1px solid var(--pri);border-radius:8px;margin-bottom:8px;cursor:pointer">
+      <input type="radio" name="recDestinoTipo" id="radConfirmAlmacenado" value="almacenado" checked onchange="actualizarSeleccionDestinoWA()">
+      <div><b>Número registrado:</b> <span id="recConfirmNumAlmacenado"></span></div>
+    </label>
+    <label id="lblConfirmDestOtro" style="display:flex;gap:8px;padding:10px;border:1px solid var(--bd);border-radius:8px;cursor:pointer">
+      <input type="radio" name="recDestinoTipo" id="radConfirmOtro" value="otro" onchange="actualizarSeleccionDestinoWA()">
+      <div style="flex:1"><b>Otro número:</b><input class="inp" id="recConfirmNumOtro" placeholder="04141234567" style="margin-top:6px" onfocus="document.getElementById('radConfirmOtro').checked=true;actualizarSeleccionDestinoWA();"></div>
+    </label>
+  </div>
+  <div class="mof"><button class="btn sm" onclick="closeM('mConfirmarEnvioRecipeWA')">Cancelar</button><button class="btn pri sm" onclick="ejecutarEnvioWhatsAppConfirmado()">📲 Enviar</button></div>
+</div></div>
+
+<!-- MODAL VISOR RÉCIPE HISTORIAL -->
+<div class="ov" id="mVerRecipeHistorial"><div class="mo" style="max-width:740px">
+  <div class="moh"><div><h3 id="verRecModalTitulo" style="margin:0">Récipe</h3><div class="muted" id="verRecModalSubtitulo" style="font-size:12px"></div></div><div class="sp"></div><button class="btn ico sm" onclick="closeM('mVerRecipeHistorial')">✕</button></div>
+  <div class="mob" style="display:flex;flex-direction:column;align-items:center;gap:10px">
+    <div style="display:flex;gap:8px;width:100%"><button class="btn xs pri" onclick="cambiarVistaPreviaVisor('rp')">💊 Récipe</button><button class="btn xs" onclick="cambiarVistaPreviaVisor('ind')">📋 Indicaciones</button></div>
+    <canvas id="verRecCanvas" style="max-width:100%;max-height:520px;background:#fff;border-radius:6px"></canvas>
+  </div>
+  <div class="mof"><button class="btn sm" onclick="descargarDesdeVisor()">📥 PNG</button><button class="btn sm" onclick="imprimirDesdeVisor()">🖨️ Imprimir</button><button class="btn sm pri" onclick="reenviarDesdeVisor()">📲 Reenviar</button></div>
+</div></div>
+
+<!-- MODAL CONTACTO AGENDA -->
+<div class="ov" id="mNuevoContacto"><div class="mo">
+  <div class="moh"><h3 id="mContactoT">Contacto en Agenda</h3><div class="sp"></div><button class="btn ico sm" onclick="closeM('mNuevoContacto')">✕</button></div>
+  <div class="mob">
+    <input type="hidden" id="cId">
+    <div class="fld"><label>Nombre</label><input class="inp" id="cNombre"></div>
+    <div class="fld"><label>Teléfono WhatsApp</label><input class="inp" id="cTel" placeholder="58414..."></div>
+  </div>
+  <div class="mof"><button class="btn" onclick="closeM('mNuevoContacto')">Cancelar</button><button class="btn pri" onclick="guardarContactoAgenda()">Guardar</button></div>
+</div></div>
+
+<!-- MODAL CONVERTIR CONTACTO -->
+<div class="ov" id="mConvertirContacto"><div class="mo">
+  <div class="moh"><h3>Crear Ficha de Paciente</h3><div class="sp"></div><button class="btn ico sm" onclick="closeM('mConvertirContacto')">✕</button></div>
+  <div class="mob">
+    <input type="hidden" id="convContactoId">
+    <div class="row2"><div class="fld"><label>Nombre</label><input class="inp" id="convNombre"></div><div class="fld"><label>Apellido</label><input class="inp" id="convApellido"></div></div>
+    <div class="row2"><div class="fld"><label>Cédula</label><input class="inp" id="convCedula"></div><div class="fld"><label>Fecha Nac.</label><input type="date" class="inp" id="convNac"></div></div>
+    <div class="row2"><div class="fld"><label>Teléfono</label><input class="inp" id="convTel" readonly></div><div class="fld"><label>Especialista</label><select class="sel" id="convDoc"></select></div></div>
+  </div>
+  <div class="mof"><button class="btn" onclick="closeM('mConvertirContacto')">Cancelar</button><button class="btn pri" onclick="ejecutarConversionPaciente()">✓ Crear Paciente</button></div>
+</div></div>
+
+<!-- MODAL NUEVO CHAT WA -->
+<div class="ov" id="mNuevoChatWa"><div class="mo" style="max-width:500px">
+  <div class="moh"><h3>Iniciar Nuevo Chat</h3><div class="sp"></div><button class="btn ico sm" onclick="closeM('mNuevoChatWa')">✕</button></div>
+  <div class="mob">
+    <div style="display:flex;gap:8px;margin-bottom:10px"><input class="inp" id="nuevoChatTelInput" placeholder="0414..."><button class="btn pri sm" onclick="ClinidentWhatsapp.abrirChatDirectoPorInput()">Abrir</button></div>
+    <input class="inp" id="nuevoChatBuscarContacto" placeholder="Buscar contacto..." oninput="ClinidentWhatsapp.filtrarContactosNuevoChat(this.value)">
+    <div id="nuevoChatResultadosContactos" style="max-height:200px;overflow-y:auto;margin-top:8px"></div>
+  </div>
+</div></div>
+
+<!-- MODAL USUARIO -->
+<div class="ov" id="mUsuario"><div class="mo" style="max-width:460px">
+  <div class="moh"><h3 id="mUsuarioTitulo">Usuario</h3><div class="sp"></div><button class="btn ico sm" onclick="closeM('mUsuario')">✕</button></div>
+  <div class="mob">
+    <input type="hidden" id="muId">
+    <div class="fld"><label>Nombre</label><input class="inp" id="muNombre"></div>
+    <div class="fld"><label>Correo</label><input class="inp" id="muCorreo"></div>
+    <div class="row2">
+      <div class="fld"><label>Login</label><input class="inp" id="muLogin"></div>
+      <div class="fld"><label>Especialista</label><select class="sel" id="muDoctor"><option value="ac">Dra. Ariagnes Corona</option><option value="">General</option></select></div>
+    </div>
+    <div class="fld"><label>Contraseña</label><input class="inp" id="muPassword" placeholder="Dejar en blanco para conservar"></div>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="muActivo" checked> Activo</label>
+  </div>
+  <div class="mof"><button class="btn" onclick="closeM('mUsuario')">Cancelar</button><button class="btn pri" onclick="guardarUsuarioModal()">Guardar</button></div>
+</div></div>
+
+<!-- MODAL ESPECIALISTA -->
+<div class="ov" id="mDoctor"><div class="mo" style="max-width:500px">
+  <div class="moh"><h3 id="mDoctorTitulo">🩺 Especialista</h3><div class="sp"></div><button class="btn ico sm" onclick="closeM('mDoctor')">✕</button></div>
+  <div class="mob">
+    <input type="hidden" id="mDocIdOriginal">
+    <div class="fld"><label>Nombre Completo *</label><input class="inp" id="mDocNombre"></div>
+    <div class="row2"><div class="fld"><label>Nombre Corto</label><input class="inp" id="mDocShort"></div><div class="fld"><label>ID</label><input class="inp" id="mDocId"></div></div>
+    <div class="row2"><div class="fld"><label>Especialidad</label><input class="inp" id="mDocEsp"></div>
+      <div class="fld"><label>Color</label><div style="display:flex;gap:8px"><input type="color" id="mDocColorPicker" onchange="document.getElementById('mDocColor').value=this.value"><input class="inp" id="mDocColor"></div></div>
+    </div>
+    <div class="row2"><div class="fld"><label>Teléfono WhatsApp</label><input class="inp" id="mDocTel"></div><div class="fld"><label>Correo</label><input class="inp" id="mDocCorreo"></div></div>
+    <div class="row2"><div class="fld"><label>MPPS / Colegio Médicos</label><input class="inp" id="mDocCol"></div><div class="fld"><label>RIF</label><input class="inp" id="mDocRif"></div></div>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="mDocActivo" checked> Activa</label>
+  </div>
+  <div class="mof"><button class="btn" onclick="closeM('mDoctor')">Cancelar</button><button class="btn pri" onclick="guardarDoctorModal()">Guardar</button></div>
+</div></div>
+
+<nav id="mobileBottomNav">
+  <button class="bnav-item on" data-v="hoy" type="button"><span class="bnav-icon">🏠</span><span class="bnav-label">Inicio</span><span class="bnav-badge" id="bnavBadge" style="display:none">0</span></button>
+  <button class="bnav-item" data-v="cal" type="button"><span class="bnav-icon">📅</span><span class="bnav-label">Agenda</span></button>
+  <button class="bnav-item" data-v="pac" type="button"><span class="bnav-icon">👥</span><span class="bnav-label">Pacientes</span></button>
+  <button class="bnav-item" data-v="vis" type="button"><span class="bnav-icon">📝</span><span class="bnav-label">Bitácora</span></button>
+  <button class="bnav-item" data-v="recipes" type="button"><span class="bnav-icon">💊</span><span class="bnav-label">Récipes</span></button>
+  <button class="bnav-item" data-v="chat" type="button"><span class="bnav-icon">💬</span><span class="bnav-label">WhatsApp</span></button>
+</nav>
+
+<div class="toast" id="toast"></div>
+<script src="/js/utils.js?v=20261126-psiq1"></script>
+<script src="/js/api.js?v=20261126-psiq1"></script>
+<script src="/js/components/ui.js?v=20261126-psiq1"></script>
+<script src="/js/components/tabs.js?v=20261126-psiq1"></script>
+<script src="/js/state.js?v=20261126-psiq1"></script>
+<script src="/js/shell.js?v=20261126-psiq1"></script>
+<script src="/js/recipes.js?v=20261206-inf1"></script>
+<script src="/js/views/informes.js?v=20261206-inf2"></script>
+<script src="/js/views/citas.js?v=20261126-psiq1"></script>
+<script src="/js/views/tratamientos.js?v=20261126-psiq1"></script>
+<script src="/js/views/reportes.js?v=20261126-psiq1"></script>
+<script src="/js/views/visitas.js?v=20261126-psiq1"></script>
+<script src="/js/views/pacientes.js?v=20261126-psiq1"></script>
+<script src="/js/views/agenda.js?v=20261126-psiq1"></script>
+<script src="/js/views/whatsapp.js?v=20261126-psiq1"></script>
+<script src="/js/api-bindings.js?v=20261126-psiq1"></script>
+<script src="/js/sync.js?v=20261206-inf2"></script>
+<script src="/js/views/configuracion.js?v=20261126-psiq1"></script>
+<script src="/js/app.js?v=20261126-psiq1"></script>
+</body>
+</html>

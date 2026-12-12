@@ -1,0 +1,31 @@
+# Dependencias
+node_modules/
+
+# Variables de entorno y secretos (solo se sube .env.example)
+.env
+.env.*
+!.env.example
+freellmapi-local/.env
+evolution-local/.env
+
+# Bases de datos SQLite y respaldos
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Expedientes clínicos y archivos de pacientes locales
+Pacientes/
+public/uploads/
+
+# Credenciales / tokens OAuth locales
+credentials*.json
+client_secret*.json
+token*.json
+
+# Logs y temporales del sistema
+*.log
+.DS_Store
+Thumbs.db

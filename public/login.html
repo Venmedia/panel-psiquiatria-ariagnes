@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestión de Consultas Psiquiátricas — Acceso</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0d1117;--card:#161b22;--bd:#30363d;--text:#e6edf3;--text2:#8b949e;--pri:#7c6cff;--red:#ff5252}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;align-items:center;justify-content:center}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:40px;max-width:410px;width:90%;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,.35)}
+.icon{font-size:46px;margin-bottom:10px}
+h1{font-size:21px;font-weight:700;margin-bottom:4px;color:var(--pri)}
+.sub{color:var(--text2);font-size:13px;margin-bottom:24px}
+input{width:100%;padding:14px 16px;background:var(--bg);border:1px solid var(--bd);border-radius:10px;color:var(--text);font-size:15px;outline:none;transition:border .2s;margin-bottom:14px}
+input:focus{border-color:var(--pri)}
+button{width:100%;padding:14px;background:var(--pri);color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;transition:opacity .2s}
+button:hover{opacity:.9}
+.err{color:var(--red);font-size:13px;margin-top:12px;display:none}
+.load{color:var(--text2);font-size:13px;margin-top:12px;display:none}
+</style>
+</head>
+<body>
+<div class="card">
+<div class="icon">🩺</div>
+<h1>Gestión de Consultas Psiquiátricas</h1>
+<p class="sub">Consultorio Dra. Ariagnes Corona · Médico Psiquiatra</p>
+<input type="text" id="user" placeholder="Usuario (opcional si usa clave maestra)" autofocus onkeydown="if(event.key==='Enter')document.getElementById('pass').focus()">
+<input type="password" id="pass" placeholder="Contraseña" onkeydown="if(event.key==='Enter')doLogin()">
+<button onclick="doLogin()">Ingresar al Panel</button>
+<p class="err" id="err">Contraseña incorrecta</p>
+<p class="load" id="load">Verificando...</p>
+</div>
+<script>
+function doLogin(){
+var u=document.getElementById('user').value.trim();
+var p=document.getElementById('pass').value;
+if(!p)return;
+document.getElementById('err').style.display='none';
+document.getElementById('load').style.display='block';
+var payload={password:p};
+if(u) payload.usuario=u;
+fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+.then(function(r){return r.json();})
+.then(function(d){
+document.getElementById('load').style.display='none';
+if(d.ok&&d.token){
+localStorage.setItem('clinident_token',d.token);
+if(d.user) localStorage.setItem('clinident_user', JSON.stringify(d.user));
+window.location.href='index.html';
+}else{
+document.getElementById('err').textContent=d.error||'Contraseña o usuario incorrecto';
+document.getElementById('err').style.display='block';
+}
+})
+.catch(function(e){
+document.getElementById('load').style.display='none';
+document.getElementById('err').textContent='Error: '+e.message;
+document.getElementById('err').style.display='block';
+});
+}
+var tk=localStorage.getItem('clinident_token');
+if(tk){
+fetch('/api/auth/check',{headers:{'Authorization':'Bearer '+tk}})
+.then(function(r){return r.json();})
+.then(function(d){if(d.ok)window.location.href='index.html';})
+.catch(function(){});
+}
+</script>
+</body>
+</html>

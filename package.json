@@ -1,0 +1,19 @@
+{
+  "name": "panel-psiquiatria-ariagnes",
+  "version": "1.0.0",
+  "description": "Panel Psiquiatria Ariagnes — Gestión de Consultas Psiquiátricas (Dra. Ariagnes Corona)",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "pack": "node scripts/pack_distribution.js"
+  },
+  "dependencies": {
+    "@google/genai": "^2.16.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "googleapis": "^174.0.1",
+    "node-fetch": "^3.3.2"
+  }
+}
